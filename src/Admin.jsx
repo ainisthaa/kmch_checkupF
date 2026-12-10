@@ -218,7 +218,16 @@ function Settings() {
   const save = () => run(() => api("/admin/config", { method: "PUT", body: {
     sessions: c.sessions, days_shown: c.days_shown, day_cutoff: c.day_cutoff,
     min_lead_working_days: c.min_lead_working_days, hold_ttl_minutes: c.hold_ttl_minutes,
-    holidays: c.holidays, notes: c.notes } }), "บันทึกแล้ว");
+    notes: c.notes } }), "บันทึกแล้ว");
+  // The holiday list saves on its own (add / delete / rename) and leaves unsaved edits above untouched.
+  const saveHolidays = async (holidays, holiday_names, okMsg) => {
+    setError(""); setMsg("");
+    try {
+      const r = await api("/admin/config", { method: "PUT", body: { holidays, holiday_names } });
+      setC((prev) => ({ ...prev, holidays: r.holidays, holiday_names: r.holiday_names, holiday_sources: r.holiday_sources }));
+      setMsg(okMsg);
+    } catch (e) { setError(e.message); }
+  };
 
   return (
     <section className="settings stack">
@@ -245,8 +254,6 @@ function Settings() {
           <input type="number" min="0" value={c.min_lead_working_days} onChange={(e) => setC({ ...c, min_lead_working_days: e.target.value })} /></label>
         <label className="field"><span>กันที่นั่งระหว่างเลือก (นาที)</span>
           <input type="number" min="1" value={c.hold_ttl_minutes} onChange={(e) => setC({ ...c, hold_ttl_minutes: e.target.value })} /></label>
-        <label className="field wide"><span>วันหยุดนักขัตฤกษ์ (ปปปป-ดด-วว คั่นด้วยจุลภาค)</span>
-          <input value={c.holidays.join(", ")} onChange={(e) => setC({ ...c, holidays: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} /></label>
       </div>
       <div className="card stack">
         <h3>ข้อความการเตรียมตัวที่แสดงให้ผู้ป่วย</h3>
@@ -254,9 +261,12 @@ function Settings() {
           <label className="field" key={k}><span>{label}</span>
             <input value={c.notes[k] || ""} onChange={(e) => setC({ ...c, notes: { ...c.notes, [k]: e.target.value } })} /></label>))}
       </div>
+      <button className="btn primary fit" onClick={save}>บันทึกการตั้งค่า</button>
       {error && <div className="alert error">{error}</div>}
       {msg && <div className="alert info">{msg}</div>}
-      <button className="btn primary fit" onClick={save}>บันทึกการตั้งค่า</button>
+
+      <Holidays days={c.holidays} names={c.holiday_names || {}} sources={c.holiday_sources || {}}
+        auto={c.holiday_auto} onSave={saveHolidays} />
 
       <div className="card stack">
         <h3>ปรับเฉพาะวัน</h3>
@@ -281,5 +291,65 @@ function Settings() {
         </div>
       </div>
     </section>
+  );
+}
+
+// Public holidays: the system fills in Thai government holidays for this year and next year (and never
+// puts back a date staff deleted); staff add, rename, delete.
+function Holidays({ days, names, sources, auto, onSave }) {
+  const [past, setPast] = useState(false);
+  const [add, setAdd] = useState({ date: "", name: "" });
+  const [edit, setEdit] = useState({});                 // date -> name being typed
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const shown = days.filter((d) => past || d >= today);
+  const year = (d) => Number(d.slice(0, 4)) + 543;
+
+  const remove = (d) => onSave(days.filter((x) => x !== d), names, "ลบวันหยุดแล้ว");
+  const rename = (d) => {
+    const v = (edit[d] ?? "").trim();
+    setEdit(({ [d]: _, ...rest }) => rest);
+    if (v !== (names[d] || "")) onSave(days, { ...names, [d]: v }, "แก้ชื่อวันหยุดแล้ว");
+  };
+  const addOne = async () => {
+    await onSave([...days, add.date], { ...names, [add.date]: add.name.trim() || names[add.date] || "" }, "เพิ่มวันหยุดแล้ว");
+    setAdd({ date: "", name: "" });
+  };
+
+  return (
+    <div className="card stack">
+      <h3>วันหยุดนักขัตฤกษ์</h3>
+      <p className="muted">วันในรายการนี้ปิดรับจอง (เสาร์-อาทิตย์ปิดอยู่แล้ว ไม่ต้องใส่) เพิ่ม ลบ หรือแก้ชื่อได้ที่นี่
+        วันที่ลบแล้วระบบจะไม่ใส่กลับมาเอง</p>
+      {auto && (auto.enabled
+        ? <div className="alert info">ระบบเติมวันหยุดราชการของปี {auto.years.map((y) => y + 543).join(" และ ")} ให้อัตโนมัติ
+            และจะเติมปีถัดไปเองเมื่อขึ้นปีใหม่ วันหยุดพิเศษที่ ครม. ประกาศภายหลัง วันพืชมงคลของปีหน้า
+            และวันที่โรงพยาบาลหยุดเอง ต้องเพิ่มเองที่นี่</div>
+        : <div className="alert error">ระบบเติมวันหยุดอัตโนมัติไม่ได้ (ยังไม่ได้ติดตั้งไลบรารี holidays บนเซิร์ฟเวอร์)
+            ต้องเพิ่มวันหยุดของปีถัดไปเอง</div>)}
+      <label className="check"><input type="checkbox" checked={past} onChange={(e) => setPast(e.target.checked)} />
+        <span>แสดงวันที่ผ่านมาแล้วด้วย (ทั้งหมด {days.length} วัน)</span></label>
+      <div className="scroll">
+        <table className="grid compact">
+          <thead><tr><th>วัน</th><th>ปี</th><th>ชื่อวันหยุด</th><th>ที่มา</th><th></th></tr></thead>
+          <tbody>
+            {shown.map((d) => (
+              <tr key={d} className={d < today ? "dim" : ""}>
+                <td>{thShort(d)}</td><td>{year(d)}</td>
+                <td><input className="wide-input" aria-label={"ชื่อวันหยุด " + d} value={edit[d] ?? names[d] ?? ""}
+                  onChange={(e) => setEdit({ ...edit, [d]: e.target.value })} onBlur={() => d in edit && rename(d)} /></td>
+                <td className="nowrap">{sources[d] === "staff" ? "เจ้าหน้าที่เพิ่ม" : "ระบบเติม"}</td>
+                <td><button className="link" onClick={() => remove(d)}>ลบ</button></td>
+              </tr>))}
+            {shown.length === 0 && <tr><td colSpan="5" className="muted">ไม่มีวันหยุดในรายการ</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <div className="row">
+        <input type="date" value={add.date} onChange={(e) => setAdd({ ...add, date: e.target.value })} aria-label="วันที่หยุด" />
+        <input className="grow" placeholder="ชื่อวันหยุด (ไม่ใส่ก็ได้)" value={add.name} onChange={(e) => setAdd({ ...add, name: e.target.value })} />
+        <button className="btn small" disabled={!add.date || days.includes(add.date)} onClick={addOne}>เพิ่มวันหยุด</button>
+      </div>
+    </div>
   );
 }

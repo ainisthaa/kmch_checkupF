@@ -111,3 +111,8 @@ input[type="checkbox"] { width: auto; }
 .row input[type="date"], .row input[type="number"] { width: 150px; }
 .row .check { margin-top: 0; align-items: center; }
 .row .check input { margin-top: 0; }
+.row .grow { flex: 1 1 220px; }
+.scroll { max-height: 340px; overflow-y: auto; border-radius: var(--radius); }
+.grid.compact input.wide-input { max-width: none; width: 100%; }
+.grid tr.dim td { color: var(--muted); }
+.nowrap { white-space: nowrap; font-size: 14px; color: var(--muted); }

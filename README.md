@@ -66,7 +66,7 @@ React 18 + Vite 5 ไม่มีไลบรารี UI หรือ router �
 | รายการจอง | ตัวกรองสถานะ (เริ่มที่ "รอเจ้าหน้าที่") กดแถวเปิดรายละเอียดด้านขวา: ข้อมูลผู้ป่วย เลขบัตรเต็ม รายการตรวจ ถ้ารอเจ้าหน้าที่จะมีฟอร์ม HN + ไฟล์ใบนัด → "ยืนยันนัดและส่งใบนัด" ถ้ามีใบนัดแล้วแสดงรูป | `Bookings`, `Detail` | `GET /admin/bookings`, `GET /admin/bookings/{id}`, `POST …/confirm`, `GET …/slip` |
 | งานยกเลิกใน MEDHIS | รายการที่ถูกยกเลิกหลังยืนยัน ปุ่ม "ยกเลิกใน MEDHIS แล้ว" | `MedhisTasks` | `GET /admin/bookings?status=medhis_cancel`, `POST …/medhis-canceled` |
 | ที่นั่ง | จองแล้ว/ความจุ 10 วันทำการ | `Seats` | `GET /admin/occupancy` |
-| ตั้งค่า | ความจุต่อช่วง กติกาการจอง วันหยุด ข้อความเตรียมตัว และปรับเฉพาะวัน | `Settings` | `GET/PUT /admin/config`, `PUT /admin/overrides`, `DELETE /admin/overrides/{date}` |
+| ตั้งค่า | ความจุต่อช่วง กติกาการจอง ข้อความเตรียมตัว รายการวันหยุดนักขัตฤกษ์ (ระบบเติมเอง แสดงที่มา เพิ่ม ลบ แก้ชื่อได้ บันทึกทันที) และปรับเฉพาะวัน | `Settings` | `GET/PUT /admin/config`, `PUT /admin/overrides`, `DELETE /admin/overrides/{date}` |
 
 ## 4. ข้อตกลงในโค้ด
 - เรียก backend ผ่าน `api()` เท่านั้น มันใส่ header ตัวตนผู้ป่วย ส่ง cookie และโยน `Error` ที่มี `message` (ไทย พร้อมแสดง), `code`, `status`
