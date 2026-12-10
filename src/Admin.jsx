@@ -81,8 +81,8 @@ function Bookings() {
             <thead><tr><th>วันนัด</th><th>ช่วง</th><th>ผู้ป่วย</th><th>เบอร์โทร</th><th>แพ็กเกจ</th><th>สถานะ</th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} className={open === r.id ? "sel" : ""} onClick={() => setOpen(r.id)}>
-                <td>{thShort(r.date)}</td><td>{SESSION[r.session]}</td><td>{r.patient.full_name}</td>
-                <td>{r.patient.phone}</td><td>{r.packages.join(", ")}</td>
+                <td>{thShort(r.date)}</td><td>{SESSION[r.session]}</td><td>{r.patient.display_name || "-"}</td>
+                <td>{r.patient.phone || "-"}</td><td>{r.packages.join(", ")}</td>
                 <td><span className={"badge " + r.status}>{STATUS[r.status]}</span></td>
               </tr>))}
             </tbody>
@@ -125,13 +125,15 @@ function Detail({ id, onChanged }) {
   if (!b) return <aside className="detail">{error ? <div className="alert error">{error}</div> : <p className="muted">กำลังโหลด…</p>}</aside>;
   return (
     <aside className="detail stack">
-      <h3>{b.patient.full_name}</h3>
+      <h3>{b.patient.display_name || "-"}</h3>
       <dl className="kv">
         <dt>วันนัด</dt><dd>{thShort(b.date)} · {SESSION[b.session]} {b.session_start} น.</dd>
         <dt>สถานะ</dt><dd><span className={"badge " + b.status}>{STATUS[b.status]}</span></dd>
-        <dt>เบอร์โทร</dt><dd>{b.patient.phone}</dd>
-        <dt>เลขบัตรประชาชน</dt><dd className="mono">{b.patient.national_id}</dd>
+        <dt>ยืนยันตัวตนด้วย</dt><dd>{b.patient.identity_method === "hn" ? "เลข HN (ผู้ป่วยกรอกเอง ยังไม่ได้ตรวจกับ MEDHIS)" : "ชื่อ เบอร์โทร เลขบัตร"}</dd>
         <dt>HN</dt><dd>{b.patient.hn || "ยังไม่มี"}</dd>
+        <dt>ชื่อ-นามสกุล</dt><dd>{b.patient.full_name || "-"}</dd>
+        <dt>เบอร์โทร</dt><dd>{b.patient.phone || "-"}</dd>
+        <dt>เลขบัตรประชาชน</dt><dd className="mono">{b.patient.national_id || "-"}</dd>
         <dt>แพ็กเกจ</dt><dd>{b.packages.join(", ")}</dd>
         <dt>ลักษณะ</dt><dd>{b.needs_fasting ? "งดอาหาร" : "ไม่งดอาหาร"} · {b.needs_blood ? "เจาะเลือด" : "ไม่เจาะเลือด"}</dd>
         <dt>จองเมื่อ</dt><dd>{b.created_at.replace("T", " ")}</dd>
@@ -167,7 +169,7 @@ function MedhisTasks() {
           <thead><tr><th>วันนัดเดิม</th><th>ช่วง</th><th>ผู้ป่วย</th><th>HN</th><th>ยกเลิกเมื่อ</th><th>เหตุผล</th><th></th></tr></thead>
           <tbody>{rows.map((r) => (
             <tr key={r.id}>
-              <td>{thShort(r.date)}</td><td>{SESSION[r.session]}</td><td>{r.patient.full_name}</td><td>{r.patient.hn || "-"}</td>
+              <td>{thShort(r.date)}</td><td>{SESSION[r.session]}</td><td>{r.patient.display_name || "-"}</td><td>{r.patient.hn || "-"}</td>
               <td>{(r.canceled_at || "").replace("T", " ")}</td><td>{r.cancel_reason || "ไม่ระบุ"}</td>
               <td><button className="btn small" onClick={() => done(r.id)}>ยกเลิกใน MEDHIS แล้ว</button></td>
             </tr>))}

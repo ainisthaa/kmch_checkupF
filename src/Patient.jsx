@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { api, imageUrl, resetUid, SESSION, STATUS, thDate, thShort } from "./api.js";
 
-// Patient mini app ("โปรแกรมตรวจสุขภาพ"). Flow: specs/checkup_end_to_end_flow.md
+// Patient mini app opened from the Rich Menu "โปรแกรมตรวจสุขภาพ".
+// Order (2026-12-10): the screening is done BEFORE this app (Quick Reply -> screening web). The first time
+// the app opens it asks for consent, then identity (HN first; name + phone + national ID if no HN), and
+// after that it shows the chosen package with booking, status and cancel.
 export default function Patient() {
   const [me, setMe] = useState(null);
   const [view, setView] = useState("home");     // home | days
@@ -21,52 +24,99 @@ export default function Patient() {
       <main className="content">
         {error && <div className="alert error">{error}</div>}
         {!me && !error && <p className="muted">กำลังโหลด…</p>}
-        {me && !me.registered && <ConsentForm onDone={load} />}
+        {me && !me.consented && <Consent onDone={load} />}
+        {me && me.consented && !me.registered && <Identity onDone={load} />}
         {me && me.registered && view === "home" && <Home me={me} reload={load} goDays={() => setView("days")} />}
         {me && me.registered && view === "days" && <DayPicker onBack={() => setView("home")} onBooked={() => { setView("home"); load(); }} />}
       </main>
       <footer className="demo-bar">
         โหมดสาธิต: ยังไม่เชื่อม LINE ·{" "}
+        <button className="link" onClick={openScreening}>จำลองกด Quick Reply "แบบคัดกรองสุขภาพ"</button> ·{" "}
         <button className="link" onClick={() => { resetUid(); window.location.reload(); }}>เริ่มเป็นผู้ใช้ใหม่</button>
       </footer>
     </div>
   );
 }
 
-function ConsentForm({ onDone }) {
-  const [f, setF] = useState({ full_name: "", phone: "", national_id: "", consent: false });
+// In LINE this is the Quick Reply "แบบคัดกรองสุขภาพ": no consent or identity, only a random token.
+async function openScreening() {
+  const r = await api("/screening/session", { method: "POST" });
+  window.location.hash = "#/screening?token=" + encodeURIComponent(r.screening_token);
+}
+
+function Consent({ onDone }) {
+  const [agree, setAgree] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true); setError("");
-    try { await api("/register", { method: "POST", body: f }); await onDone(); }
+    try { await api("/consent", { method: "POST", body: { consent: true } }); await onDone(); }
     catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
 
   return (
     <form onSubmit={submit} className="stack">
-      <h2>ก่อนเริ่มแบบคัดกรองสุขภาพ</h2>
+      <h2>ก่อนเริ่มใช้งาน</h2>
       <div className="card">
         <h3>การเก็บและใช้ข้อมูลส่วนบุคคล</h3>
-        <p>โรงพยาบาลขอเก็บ ชื่อ-นามสกุล เบอร์โทร และเลขบัตรประชาชน เพื่อใช้ทำนัดตรวจสุขภาพและติดต่อกลับเรื่องนัดของท่านเท่านั้น</p>
-        <p className="muted">เลขบัตรประชาชนถูกเข้ารหัสก่อนบันทึก และเว็บแบบคัดกรองจะไม่ได้รับข้อมูลระบุตัวตนของท่าน</p>
+        <p>โรงพยาบาลขอเก็บเลข HN ของท่าน หรือหากยังไม่มี HN ขอเก็บชื่อ-นามสกุล เบอร์โทร และเลขบัตรประชาชน เพื่อใช้ทำนัดตรวจสุขภาพและติดต่อกลับเรื่องนัดของท่านเท่านั้น</p>
+        <p className="muted">เลขบัตรประชาชนถูกเข้ารหัสก่อนบันทึก และเว็บแบบคัดกรองไม่ได้รับข้อมูลระบุตัวตนของท่าน</p>
         <label className="check">
-          <input type="checkbox" checked={f.consent} onChange={set("consent")} />
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           <span>ข้าพเจ้ายินยอมให้เก็บและใช้ข้อมูลตามวัตถุประสงค์ข้างต้น</span>
         </label>
       </div>
-      <label className="field"><span>ชื่อ-นามสกุล</span>
-        <input value={f.full_name} onChange={set("full_name")} autoComplete="name" required /></label>
-      <label className="field"><span>เบอร์โทร</span>
-        <input value={f.phone} onChange={set("phone")} inputMode="numeric" placeholder="08xxxxxxxx" required /></label>
-      <label className="field"><span>เลขบัตรประชาชน 13 หลัก</span>
-        <input value={f.national_id} onChange={set("national_id")} inputMode="numeric" maxLength={17} required /></label>
       {error && <div className="alert error">{error}</div>}
-      <button className="btn primary" disabled={busy || !f.consent}>{busy ? "กำลังบันทึก…" : "ยินยอมและไปต่อ"}</button>
+      <button className="btn primary" disabled={busy || !agree}>{busy ? "กำลังบันทึก…" : "ยินยอมและไปต่อ"}</button>
+    </form>
+  );
+}
+
+function Identity({ onDone }) {
+  const [mode, setMode] = useState("hn");            // "hn" first; "id" when the patient has no HN
+  const [f, setF] = useState({ hn: "", full_name: "", phone: "", national_id: "" });
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+
+  async function submit(e) {
+    e.preventDefault();
+    setBusy(true); setError("");
+    const body = mode === "hn" ? { hn: f.hn } : { full_name: f.full_name, phone: f.phone, national_id: f.national_id };
+    try { await api("/register", { method: "POST", body }); await onDone(); }
+    catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <form onSubmit={submit} className="stack">
+      <h2>ข้อมูลผู้รับบริการ</h2>
+      {mode === "hn" ? (
+        <>
+          <p className="muted">หากเคยมารับบริการที่โรงพยาบาล กรุณากรอกเลข HN</p>
+          <label className="field"><span>เลข HN</span>
+            <input value={f.hn} onChange={set("hn")} inputMode="numeric" autoComplete="off" required /></label>
+        </>
+      ) : (
+        <>
+          <p className="muted">ยังไม่มี HN กรุณากรอกข้อมูลเพื่อให้เจ้าหน้าที่ทำนัดให้ท่าน</p>
+          <label className="field"><span>ชื่อ-นามสกุล</span>
+            <input value={f.full_name} onChange={set("full_name")} autoComplete="name" required /></label>
+          <label className="field"><span>เบอร์โทร</span>
+            <input value={f.phone} onChange={set("phone")} inputMode="numeric" placeholder="08xxxxxxxx" required /></label>
+          <label className="field"><span>เลขบัตรประชาชน 13 หลัก</span>
+            <input value={f.national_id} onChange={set("national_id")} inputMode="numeric" maxLength={17} required /></label>
+        </>
+      )}
+      {error && <div className="alert error">{error}</div>}
+      <button className="btn primary" disabled={busy}>{busy ? "กำลังบันทึก…" : "ยืนยัน"}</button>
+      <button type="button" className="btn ghost" disabled={busy}
+        onClick={() => { setError(""); setMode(mode === "hn" ? "id" : "hn"); }}>
+        {mode === "hn" ? "ไม่มี HN หรือจำไม่ได้" : "มี HN แล้ว กรอกเลข HN"}
+      </button>
     </form>
   );
 }
@@ -85,10 +135,7 @@ function Home({ me, reload, goDays }) {
   useEffect(() => { load(); }, [load]);
 
   async function newScreening() {
-    try {
-      const r = await api("/screening/session", { method: "POST" });
-      window.location.hash = "#/screening?token=" + encodeURIComponent(r.screening_token);
-    } catch (e) { setError(e.message); }
+    try { await openScreening(); } catch (e) { setError(e.message); }
   }
 
   if (error) return <div className="alert error">{error}</div>;
@@ -101,7 +148,7 @@ function Home({ me, reload, goDays }) {
   if (!pk.packages.length) {
     return (
       <div className="stack">
-        <h2>สวัสดี คุณ{me.full_name}</h2>
+        <h2>สวัสดี {me.display_name}</h2>
         <div className="card">
           <h3>ยังไม่มีแพ็กเกจที่เลือกไว้</h3>
           <p>ทำแบบคัดกรองสุขภาพเพื่อเลือกแพ็กเกจที่เหมาะกับท่าน เมื่อทำเสร็จให้กลับมาที่หน้านี้</p>
