@@ -18,6 +18,7 @@ export default function App() {
   const hash = useHash();
   const [path, query = ""] = hash.replace(/^#/, "").split("?");
   if (path.startsWith("/admin")) return <Admin />;
-  if (path.startsWith("/screening")) return <Screening token={new URLSearchParams(query).get("token") || ""} />;
+  if (path.startsWith("/screening"))
+    return <Screening token={new URLSearchParams(query).get("token") || ""} />;
   return <Patient />;
 }
