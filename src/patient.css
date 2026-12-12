@@ -1,0 +1,652 @@
+/* Patient mini app: "Home Screen - Design Spec (Responsive)". Everything is scoped under .app so the
+   staff page (Admin) and the screening stand-in keep their own look. Base design 393px, mobile-first.
+   Breakpoints: XS < 360 · S 360-599 · M 600-1023 · L >= 1024. */
+.app {
+  --c1: #457492;
+  --c2: #8cafc3;
+  --c3: #5d9395;
+  --c4: #d9e3e5;
+  --kmch2: #405574;
+  --cta: #ff751f;
+  --package-bg: #ffe7cb;
+  --card-border: #8eaad2;
+  --header-text: rgba(0, 0, 0, 0.76);
+  --empty-text: rgba(64, 85, 116, 0.4);
+  --empty-icon: rgba(111, 161, 190, 0.6);
+  --nav-inactive: rgba(140, 175, 195, 0.5);
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 20px;
+  --space-xl: 40px;
+  --page-pad: 16px;
+  --container: 100%;
+  --fs-small: 10px;
+  --fs-tiny: 8px;
+  --nav-h: 57px;
+  --nav-bottom: calc(9px + env(safe-area-inset-bottom));
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #fffefc;
+  color: var(--kmch2);
+  font-family: "Poppins", "Noto Sans Thai", sans-serif;
+  line-height: 1.5;
+  letter-spacing: -0.019em;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.app button {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+
+.app h1,
+.app h2,
+.app p {
+  margin: 0;
+}
+
+/* ---------- containers ---------- */
+.home,
+.app .page {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: calc(var(--page-pad) + env(safe-area-inset-left)) calc(var(--page-pad) + env(safe-area-inset-right));
+  padding-top: calc(27px + env(safe-area-inset-top));
+  flex: 1;
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.home__col {
+  display: contents;
+}
+
+.app .demo-bar {
+  width: 100%;
+  max-width: var(--container);
+  margin: var(--space-lg) auto 0;
+  padding: 10px var(--page-pad);
+  border-top: 1px solid var(--c4);
+  color: var(--c2);
+  line-height: 1.6;
+}
+
+/* Leave room so the last content is never hidden under the bottom nav. */
+.app.has-nav {
+  padding-bottom: calc(var(--nav-h) + 24px + var(--nav-bottom));
+}
+
+.app:not(.has-nav) {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ---------- 6.1 header ---------- */
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.user-info__avatar {
+  flex: none;
+  width: 57px;
+  height: 57px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: var(--c4);
+  color: var(--c1);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.user-info__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--header-text);
+}
+
+.user-info__hn {
+  font-size: 14px;
+}
+
+.user-info__name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 6.2 title ---------- */
+.app .title {
+  margin-top: calc(var(--space-xl) - var(--space-lg));
+  /* 40px from the header */
+  font-size: clamp(18px, 5.1vw, 26px);
+  font-weight: 700;
+  color: var(--c1);
+}
+
+/* ---------- 6.3 hero card ---------- */
+.hero-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-items: center;
+  min-height: 139px;
+  /* margin-top: 4px; */
+  /* room for the image sticking out of the top edge */
+  padding: 20px 16px 20px 0;
+  border-radius: 20px;
+  background: linear-gradient(260.81deg, rgba(255, 231, 203, 0.5) 1.09%, rgba(255, 215, 168, 0.5) 104.56%);
+  overflow: visible;
+}
+
+.hero-card__image {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  aspect-ratio: 163 / 150;
+  object-fit: contain;
+  margin-top: -42px;
+  justify-self: center;
+}
+
+.hero-card__body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 10px;   /* title, text and the CTA share one left edge */
+}
+
+.app .hero-card__title {
+  font-size: clamp(15px, 4.1vw, 20px);
+  font-weight: 600;
+  color: var(--kmch2);
+}
+
+.hero-card__desc {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--c2);
+  overflow-wrap: anywhere;
+}
+
+.cta {
+  position: relative;
+  align-self: flex-start;
+  margin-top: 16px;
+  min-height: 23px;
+  padding: 1px 14px;
+  border: 1px solid var(--cta);
+  border-radius: 20px;
+  background: var(--cta);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: -11px -6px;
+}
+
+/* invisible >= 44px tap area */
+.cta:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- 6.4 section header ---------- */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-inline: 8px;
+  margin-bottom: var(--space-sm);
+}
+
+.app .section-header__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kmch2);
+}
+
+.app .section-header__title--500 {
+  font-weight: 500;
+}
+
+.section-header__link {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--kmch2);
+}
+
+.section-header__link svg {
+  color: var(--c2);
+}
+
+.section-header__link::before {
+  content: "";
+  position: absolute;
+  inset: -14px -8px;
+}
+
+.app .section-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--kmch2);
+  padding-inline: 8px;
+  margin-bottom: var(--space-sm);
+}
+
+/* ---------- 6.5 appointments ---------- */
+.appointments__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 96px;
+  padding: 16px;
+  border: 1px solid var(--c2);
+  border-radius: 20px;
+  text-align: center;
+}
+
+.appointments__empty-icon {
+  color: var(--empty-icon);
+}
+
+.appointments__empty-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--empty-text);
+}
+
+/* Appointment card (spec "ปรับหน้าสรุปการนัด (Finish) และหน้า Home" 2): clinic + badge, then the date. */
+.appointment-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-height: 96px;
+  padding: 16px 20px;
+  border: 1px solid var(--c2);
+  border-radius: 20px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--c1);
+  transition: background-color 0.15s;
+}
+
+.appointment-card:hover {
+  background: rgba(140, 175, 195, 0.08);
+}
+
+.appointment-card__row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.appointment-card__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--c1);
+}
+
+.appointment-card__clinic {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* pushes the badge right */
+.appointment-card__date {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 6.6 services ---------- */
+.services__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 7vw, 29px);
+  padding-inline: 8px;
+}
+
+.service-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 64px;
+  padding: 9px 10px;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.service-card:disabled {
+  cursor: default;
+}
+
+.service-card__icon {
+  flex: none;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: var(--c4);
+  display: grid;
+  place-items: center;
+  color: var(--c1);
+}
+
+.service-card__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.service-card__name {
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--c1);
+}
+
+.service-card__sub {
+  font-size: var(--fs-tiny);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--c3);
+}
+
+/* ---------- 6.7 package card ---------- */
+.package-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 106px;
+  margin-top: 23px;
+  /* the image sticks out ~23px above the card */
+  padding: 24px 45% 24px 27px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--package-bg);
+  text-align: left;
+  cursor: pointer;
+  overflow: visible;
+}
+
+.package-card__text {
+  display: block;
+  font-size: clamp(15px, 4.1vw, 20px);
+  font-weight: 600;
+  color: var(--c1);
+}
+
+.package-card__image {
+  position: absolute;
+  right: -4px;
+  top: -23px;
+  width: clamp(110px, 37vw, 170px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.packages .section-header {
+  margin-bottom: 0;
+}
+
+/* ---------- 6.8 bottom nav ---------- */
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: var(--nav-bottom);
+  transform: translateX(-50%);
+  z-index: 10;
+  width: min(315px, calc(100% - 32px));
+  height: var(--nav-h);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding-inline: 16px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 12px rgba(64, 85, 116, 0.08);
+}
+
+.bottom-nav__item {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 41px;
+  border-radius: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--nav-inactive);
+  cursor: pointer;
+}
+
+.bottom-nav__item:disabled {
+  cursor: default;
+}
+
+.bottom-nav__item--active {
+  background: rgba(217, 217, 217, 0.2);
+  color: var(--c2);
+}
+
+/* ---------- focus ---------- */
+.app button:focus-visible,
+.app a:focus-visible {
+  outline: 2px solid var(--c1);
+  outline-offset: 2px;
+}
+
+/* ---------- other screens: same theme, same layout as before ---------- */
+.app .page h2 {
+  font-size: clamp(18px, 5.1vw, 22px);
+  font-weight: 700;
+  color: var(--c1);
+}
+
+.app .page h3 {
+  color: var(--kmch2);
+}
+
+.app .page p,
+.app .page li,
+.app .page label {
+  color: var(--kmch2);
+}
+
+.app .page .muted {
+  color: var(--c3);
+}
+
+.app .page .card {
+  border: 1px solid var(--c2);
+  border-radius: 20px;
+  padding: 16px;
+  background: #fff;
+}
+
+.app .page .card.soft {
+  background: var(--package-bg);
+  border-color: transparent;
+}
+
+.app .page .price,
+.app .page .accent,
+.app details summary {
+  color: var(--c1);
+}
+
+.app .btn {
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.app .btn.primary {
+  background: var(--cta);
+  border-color: var(--cta);
+  color: #fff;
+}
+
+.app .btn.ghost {
+  color: var(--kmch2);
+  border-color: var(--c2);
+}
+
+.app .link {
+  color: var(--c1);
+}
+
+.app input,
+.app select {
+  border-color: var(--c2);
+  border-radius: 12px;
+  font-family: inherit;
+}
+
+.app input:focus,
+.app select:focus {
+  outline-color: var(--c1);
+}
+
+.app .check input {
+  accent-color: var(--c1);
+}
+
+.app .day {
+  border-color: var(--c2);
+  border-radius: 20px;
+}
+
+.app .day-name {
+  color: var(--kmch2);
+}
+
+.app .slot {
+  border-color: var(--c1);
+  color: var(--c1);
+  border-radius: 12px;
+  font-family: inherit;
+}
+
+.app .slot.full {
+  border-color: var(--c4);
+}
+
+/* ---------- XS < 360 ---------- */
+@media (max-width: 359.98px) {
+  .app {
+    --page-pad: 12px;
+  }
+
+  .hero-card {
+    grid-template-columns: 38% 1fr;
+  }
+
+  .services__grid {
+    gap: 12px;
+  }
+
+  .service-card {
+    padding: 9px 8px;
+  }
+}
+
+/* ---------- M >= 600 ---------- */
+@media (min-width: 600px) {
+  .app {
+    --page-pad: 24px;
+    --container: 600px;
+    --fs-small: 12px;
+    --fs-tiny: 10px;
+  }
+
+  .hero-card__image {
+    max-width: 200px;
+  }
+
+  .bottom-nav {
+    width: min(400px, calc(100% - 48px));
+  }
+}
+
+/* ---------- L >= 1024: two columns ---------- */
+@media (min-width: 1024px) {
+  .app {
+    --page-pad: 32px;
+    --container: 960px;
+  }
+
+  .home {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+    row-gap: 0;
+    align-content: start;
+  }
+
+  .user-info,
+  .app .title {
+    grid-column: 1 / -1;
+  }
+
+  .app .title {
+    margin-top: var(--space-xl);
+    margin-bottom: var(--space-lg);
+  }
+
+  .home__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    min-width: 0;
+  }
+
+  .app .page {
+    max-width: 600px;
+  }
+}

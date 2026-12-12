@@ -1,0 +1,85 @@
+/* Status pill (spec "ปรับหน้าสรุปการนัด (Finish) และหน้า Home" 1.1 and 2). Width follows the text. */
+.status-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  height: 26px;
+  width: auto;
+  flex: none;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.status-badge__dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.status-badge__text {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 150%;
+  letter-spacing: -0.019em;
+}
+
+/* รอการยืนยัน: text #C2570C (bright orange is hard to read on white), dot stays bright */
+.status-badge--pending {
+  border: 1px solid #f5b98a;
+  background: #fff4ec;
+}
+
+.status-badge--pending .status-badge__dot {
+  background: #ff9f1c;
+}
+
+.status-badge--pending .status-badge__text {
+  color: #c2570c;
+}
+
+.status-badge--confirmed {
+  border: 1px solid #5d9395;
+  background: transparent;
+}
+
+.status-badge--confirmed .status-badge__dot {
+  background: #0c841a;
+}
+
+.status-badge--confirmed .status-badge__text {
+  color: #0c841a;
+}
+
+.status-badge--cancelled {
+  border: 1px solid #e5a3a3;
+  background: #fff1f1;
+}
+
+.status-badge--cancelled .status-badge__dot {
+  background: #d93636;
+}
+
+.status-badge--cancelled .status-badge__text {
+  color: #b42323;
+}
+
+/* Small size for inside a card */
+.status-badge--sm {
+  height: 22px;
+  padding: 0 8px;
+  gap: 4px;
+}
+
+.status-badge--sm .status-badge__dot {
+  width: 10px;
+  height: 10px;
+}
+
+.status-badge--sm .status-badge__text {
+  font-size: 12px;
+}

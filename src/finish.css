@@ -1,0 +1,22 @@
+/* หน้า Finish. Review rows, preparation box, colours and spacing come from selectday.css (the page is
+   also .selectday); only the title row is its own. The badge sits on the right edge and grows with its
+   text (no fixed left/width), so "รอการยืนยัน" never runs off a 393px screen. */
+.finish__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.app .finish__title {
+  min-width: 0;
+}
+
+.app .finish__note {
+  margin-top: 5px;
+}
+
+.finish__review {
+  margin-top: 12px;
+}

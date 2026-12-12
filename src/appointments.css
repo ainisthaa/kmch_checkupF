@@ -1,0 +1,861 @@
+/* List Appointment + Appointment Detail: spec "หน้ารายการนัดหมาย (List Appointment) และหน้ารายละเอียด
+   การนัดหมาย". Base frame 393px. Header (.user-info), bottom nav, empty state and alerts come from
+   patient.css; the status pill from statusbadge.css. */
+.appt-page {
+  --appt-title: #405574;
+  --appt-primary: #457492;
+  --appt-accent: #ff7800;
+  --appt-divider: #d9e3e5;
+  --appt-info-border: #3481ff;
+  --appt-info-icon: #ff6c33;
+  --appt-pad: 16px;
+
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  flex: 1;
+  padding-inline: calc(var(--appt-pad) + env(safe-area-inset-left)) calc(var(--appt-pad) + env(safe-area-inset-right));
+  padding-top: calc(31px + env(safe-area-inset-top));
+}
+
+/* header at 15px from the edge, content at 16-17px */
+.appt-page .user-info {
+  margin-inline-start: calc(15px - var(--appt-pad));
+}
+
+.appt-page :where(p, h1, h2) {
+  margin: 0;
+}
+
+.appt-page .alert {
+  margin-top: 12px;
+}
+
+.appt-muted {
+  margin-top: 16px;
+  color: var(--appt-primary);
+}
+
+.appt-empty {
+  margin-top: 24px;
+}
+
+/* ---------- 3.2 title + divider ---------- */
+.app .appt-title {
+  margin: 22px 0 0 1px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 30px;
+  color: var(--appt-title);
+}
+
+.appt-divider {
+  width: min(350px, 100%);
+  margin: 10px 0 0 1px;
+  border: 0;
+  border-top: 2px solid var(--appt-divider);
+}
+
+/* ---------- 3.3 month groups ---------- */
+.appt-month {
+  margin-top: 17px;
+}
+
+.appt-month:first-of-type {
+  margin-top: 14px;
+}
+
+.app .appt-month__title {
+  margin-left: 1px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 30px;
+  color: var(--appt-primary);
+}
+
+.appt-month__list {
+  list-style: none;
+  margin: 11px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- 3.4 card ---------- */
+.appt-card {
+  width: 100%;
+  max-width: 367px;
+  margin-left: -3px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.appt-card:hover {
+  background: rgba(140, 175, 195, 0.08);
+}
+
+.appt-card:active {
+  background: rgba(140, 175, 195, 0.16);
+}
+
+.appt-card__date {
+  flex: none;
+  width: 57px;
+  height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #ffe7cb 0%, #dfe8eb 100%);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--appt-title);
+  text-align: center;
+}
+
+.appt-card__date span {
+  line-height: 20px;
+}
+
+.appt-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.appt-card__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: normal;
+}
+
+.appt-card__clinic {
+  color: var(--appt-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.appt-card__when {
+  color: var(--appt-accent);
+}
+
+.appt-card__chevron {
+  flex: none;
+  color: var(--appt-primary);
+}
+
+/* ---------- 4.1 detail title + status ---------- */
+.appt-detail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 50px;
+}
+
+.app .appt-detail__title {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--appt-primary);
+}
+
+.app .appt-detail__note {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #c2570c;
+}
+
+/* ---------- 4.2 rows ---------- */
+.appt-rows {
+  list-style: none;
+  margin: 15px 0 0;
+  padding: 0;
+  max-width: 362px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.appt-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 62px;
+  padding: 18px 26px;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--appt-primary);
+}
+
+.appt-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.appt-row--name {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.appt-row__sub {
+  font-size: 14px;
+  color: var(--appt-accent);
+}
+
+.appt-row__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--appt-primary);
+}
+
+/* ---------- 4.3 ก่อนมารับบริการ ---------- */
+.appt-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 351px;
+  min-height: 129px;
+  margin: 12px 0 0 2px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 2px solid var(--appt-info-border);
+  border-radius: 10px;
+}
+
+.appt-info__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--appt-info-icon);
+}
+
+.appt-info__text {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--appt-primary);
+}
+
+.app .appt-info__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21px;
+  color: var(--appt-primary);
+}
+
+/* ---------- "ดูใบนัด" button ---------- */
+/* Right-aligned under the status badge, same pill shape */
+.appt-view-btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  height: 30px;
+  margin: 10px 0 0 auto;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--appt-info-border);
+  border-radius: 30px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(52, 129, 255, 0.12);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.019em;
+  white-space: nowrap;
+  color: var(--appt-title);
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.appt-view-btn:hover {
+  background: #f3f8ff;
+  box-shadow: 0 2px 6px rgba(52, 129, 255, 0.18);
+}
+
+.appt-view-btn:active {
+  background: #e8f1ff;
+}
+
+.appt-view-btn__icon {
+  flex: none;
+  color: var(--appt-accent);
+}
+
+.appt-view-btn:focus-visible {
+  outline: 2px solid var(--appt-info-border);
+  outline-offset: 2px;
+}
+
+/* ---------- slip modal (559 x 794) ---------- */
+/* Height follows the slip (up to 794px), so a landscape slip doesn't float in an empty box */
+.slip-modal {
+  width: min(559px, 100%);
+  max-height: min(794px, calc(100dvh - 32px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(64, 85, 116, 0.2);
+  font-family: "LINE Seed Sans TH", "Poppins", sans-serif;
+  letter-spacing: -0.019em;
+  animation: appt-pop 0.2s ease-out;
+}
+
+.slip-modal__head {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px 20px 20px 28px;
+}
+
+.slip-modal__heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.app .slip-modal__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 36px;
+  color: var(--appt-title);
+}
+
+.app .slip-modal__sub {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--appt-primary);
+}
+
+.slip-modal__date {
+  white-space: nowrap;
+}
+
+.slip-modal__dot {
+  color: var(--appt-divider);
+}
+
+.slip-modal__close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f6f7;
+  color: #3481ff;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.slip-modal__close:hover {
+  background: #e6eef1;
+}
+
+.slip-modal__close svg {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.slip-modal__close:focus-visible {
+  outline: 2px solid #3481ff;
+  outline-offset: 2px;
+}
+
+.slip-modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 28px 28px;
+}
+
+/* state A: slip uploaded */
+.slip-modal__slot {
+  min-height: 160px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 1px solid var(--appt-divider);
+  border-radius: 12px;
+  background: #f4f7f8;
+  overflow: hidden;
+}
+
+.slip-modal__img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(min(794px, 100dvh - 32px) - 160px);
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(64, 85, 116, 0.12);
+}
+
+.slip-modal__label {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--appt-primary);
+}
+
+/* state B: not uploaded yet */
+.slip-modal__empty {
+  min-height: min(520px, calc(100dvh - 200px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 32px;
+  border: 2px dashed var(--appt-divider);
+  border-radius: 12px;
+  background: #fbfcfc;
+  overflow-y: auto;
+}
+
+.slip-modal__empty-icon {
+  position: relative;
+  flex: none;
+  width: 128px;
+  height: 128px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe7cb 0%, #dfe8eb 100%);
+}
+
+.slip-modal__file {
+  color: var(--appt-primary);
+}
+
+.slip-modal__badge {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(64, 85, 116, 0.15);
+  color: var(--appt-accent);
+}
+
+.slip-modal__empty-text {
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+
+.app .slip-modal__empty-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 30px;
+  color: var(--appt-title);
+}
+
+.app .slip-modal__empty-desc {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--appt-primary);
+}
+
+/* ---------- 4.4 buttons ---------- */
+.appt-actions {
+  display: flex;
+  justify-content: center;
+  gap: 52px;
+  margin-top: 33px;
+}
+
+.app .appt-btn {
+  min-width: 112px;
+  height: 31px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.app .appt-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.app .appt-btn--back {
+  min-width: 114px;
+  border: 1px solid var(--appt-primary);
+  background: transparent;
+  color: var(--appt-title);
+}
+
+.app .appt-btn--cancel {
+  border: 1px solid var(--appt-accent);
+  background: var(--appt-accent);
+  color: #fff;
+}
+
+/* ---------- cancel confirm popup ----------
+   One palette for every control: #457492 (selected, ticks), #D9E3E5 (lines, idle borders), orange only
+   for the cancel itself (icon, date, button). Header centred, everything below left-aligned on one edge. */
+.appt-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(64, 85, 116, 0.4);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: appt-fade 0.18s ease-out;
+}
+
+.appt-confirm {
+  width: min(351px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 20px 20px;
+  border-radius: 20px;
+  background: #fffefc;
+  box-shadow: 0 12px 32px rgba(64, 85, 116, 0.2);
+  color: var(--appt-primary);
+  animation: appt-pop 0.2s ease-out;
+}
+
+/* header */
+.appt-confirm__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.appt-confirm__icon {
+  color: var(--appt-accent);
+}
+
+.app .appt-confirm__title {
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 27px;
+  color: var(--appt-title);
+}
+
+.app .appt-confirm__when {
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--appt-accent);
+}
+
+/* note */
+.app .appt-confirm__note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(217, 227, 229, 0.45);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--appt-primary);
+}
+
+.appt-confirm__note-icon {
+  flex: none;
+  color: var(--appt-primary);
+}
+
+/* reasons */
+.appt-reasons {
+  min-width: 0;
+  margin: 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--appt-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.appt-reasons__label {
+  float: left;
+  /* keeps the legend inside the fieldset, under the line */
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21px;
+  color: var(--appt-title);
+}
+
+.appt-reasons__label span {
+  font-weight: 400;
+  color: var(--appt-primary);
+  opacity: 0.7;
+}
+
+.appt-reason {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--appt-divider);
+  border-radius: 14px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--appt-primary);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.appt-reason:hover {
+  border-color: #c1d3dd;
+}
+
+.appt-reason.is-selected {
+  border-color: var(--appt-primary);
+  background: rgba(69, 116, 146, 0.07);
+}
+
+/* reschedule */
+.appt-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px 0;
+  border-top: 1px solid var(--appt-divider);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--appt-primary);
+  cursor: pointer;
+}
+
+.appt-reason span,
+.appt-check span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* radio + checkbox drawn in CSS, same size, same colour (styles.css gives every input width 100% +
+   padding, so everything is reset here) */
+.appt-confirm .appt-reason input,
+.appt-confirm .appt-check input {
+  appearance: none;
+  box-sizing: border-box;
+  min-width: 18px;
+  aspect-ratio: 1;
+  -webkit-appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid #c1d3dd;
+  background: #fff;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+/* reason and reschedule look the same: round radio with a dot. The reschedule control stays a checkbox
+   underneath so it can still be switched off. */
+.appt-reason input,
+.appt-check input {
+  border-radius: 50%;
+}
+
+.appt-reason input::after,
+.appt-check input::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--appt-primary);
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+
+.appt-reason input:checked,
+.appt-check input:checked {
+  border-color: var(--appt-primary);
+}
+
+.appt-reason input:checked::after,
+.appt-check input:checked::after {
+  transform: scale(1);
+}
+
+.appt-reason input:focus-visible,
+.appt-check input:focus-visible {
+  outline: 2px solid var(--appt-primary);
+  outline-offset: 2px;
+}
+
+.appt-reason input:disabled,
+.appt-check input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.appt-confirm .alert {
+  margin: 0;
+}
+
+/* buttons share the width evenly */
+.appt-actions--confirm {
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.app .appt-actions--confirm .appt-btn {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 8px;
+}
+
+@keyframes appt-fade {
+  from { opacity: 0; }
+}
+
+@keyframes appt-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appt-sheet,
+  .appt-confirm,
+  .slip-modal {
+    animation: none;
+  }
+}
+
+/* ---------- XS < 360 ---------- */
+@media (max-width: 359.98px) {
+  .appt-actions {
+    gap: 16px;
+  }
+
+  .appt-row {
+    padding: 14px 16px;
+  }
+}
+
+/* ---------- slip modal on phones ---------- */
+@media (max-width: 479.98px) {
+  .slip-modal__head {
+    padding: 20px 16px 16px 20px;
+  }
+
+  .app .slip-modal__title {
+    font-size: 22px;
+    line-height: 32px;
+  }
+
+  .app .slip-modal__sub {
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .slip-modal__body {
+    padding: 0 16px 16px;
+  }
+
+  .slip-modal__empty {
+    padding: 24px 16px;
+  }
+
+  .app .slip-modal__empty-title {
+    font-size: 18px;
+    line-height: 27px;
+  }
+
+  .app .slip-modal__empty-desc {
+    font-size: 14px;
+    line-height: 21px;
+  }
+}
+
+/* ---------- M >= 600 ---------- */
+@media (min-width: 600px) {
+  .appt-page {
+    --appt-pad: 24px;
+  }
+
+  .appt-card,
+  .appt-rows,
+  .appt-info {
+    max-width: 480px;
+  }
+}

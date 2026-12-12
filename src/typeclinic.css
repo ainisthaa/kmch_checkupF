@@ -1,0 +1,108 @@
+/* คลินิกเฉพาะทาง (TypeClinic): spec "คลินิกเฉพาะทาง - Design Spec (Responsive)".
+   Colours, fonts, header (.user-info) and bottom nav come from patient.css (variables on .app).
+   Breakpoints as Home: XS < 360 · S 360-599 · M 600-1023 · L >= 1024. */
+.clinic-page {
+  --clinic-pad: clamp(16px, 7.6vw, 32px);
+  /* 30px at 393 */
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  flex: 1;
+  padding-inline: calc(var(--clinic-pad) + env(safe-area-inset-left)) calc(var(--clinic-pad) + env(safe-area-inset-right));
+  padding-top: calc(27px + env(safe-area-inset-top));
+}
+
+/* The design puts the header at 12px from the edge while the content is at ~30px. */
+.clinic-page .user-info {
+  margin-inline-start: calc(12px - var(--clinic-pad));
+}
+
+.app .page-title {
+  margin: 24px 0 24px 2px;
+  font-size: clamp(15px, 4.1vw, 20px);
+  font-weight: 600;
+  color: var(--c1);
+}
+
+.clinic-page .alert {
+  margin-bottom: 12px;
+}
+
+.clinic-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.clinic-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 62px;
+  padding: 18px 26px;
+  border: 1px solid var(--c2);
+  border-radius: 20px;
+  background: #fffefc;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.clinic-card:hover {
+  background: rgba(140, 175, 195, 0.08);
+}
+
+.clinic-card:active {
+  background: rgba(140, 175, 195, 0.16);
+}
+
+.clinic-card:disabled {
+  cursor: default;
+  background: #fffefc;
+}
+
+.clinic-card__icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--c1);
+}
+
+.clinic-card__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(15px, 4.1vw, 18px);
+  font-weight: 500;
+  color: var(--c3);
+}
+
+/* ---------- XS < 360 ---------- */
+@media (max-width: 359.98px) {
+  .clinic-page {
+    --clinic-pad: 16px;
+  }
+}
+
+/* ---------- M >= 600 ---------- */
+@media (min-width: 600px) {
+  .clinic-page {
+    --clinic-pad: 24px;
+  }
+}
+
+/* ---------- L >= 1024 ---------- */
+@media (min-width: 1024px) {
+  .clinic-page {
+    --clinic-pad: 32px;
+  }
+
+  .clinic-list {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+}

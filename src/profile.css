@@ -1,0 +1,303 @@
+/* Profile page: spec "หน้าโปรไฟล์ (Profile)" (393 x 852, content 353 = 20px each side).
+   Fonts stay the app's own (Poppins + Noto Sans Thai); sizes, weights and colours follow the spec. */
+.app {
+  --pf-b: #364668;
+  --pf-orange: #ff7800;
+  --pf-text2: #405574;
+  --pf-peach: #ffe7cb;
+  --pf-accent: #457492;
+  --pf-line: #d9e3e5;
+  --pf-track: #dfe8eb;
+}
+
+.profile {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left));
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 01 header ---------- */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 77px;
+  padding: 10px 14px;
+  border-radius: 20px;
+}
+
+.profile-header__avatar {
+  flex: none;
+  width: 57px;
+  height: 57px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: var(--pf-line);
+  color: var(--pf-accent);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.profile-header__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.019em;
+  color: rgba(0, 0, 0, 0.76);
+}
+
+.profile-header__name {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-header__type {
+  font-size: 12px;
+}
+
+/* ---------- 02 screening card ---------- */
+.screening-card {
+  margin-top: 11px;   /* header ends y 97, card starts y 108 */
+  padding: 16px 16px 14px;
+  border: 1px solid var(--pf-line);
+  border-radius: 22px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.screening-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.screening-card__icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--pf-orange);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.app .screening-card__title {
+  font-size: 20px;
+  line-height: 27px;
+  font-weight: 700;
+  color: var(--pf-b);
+}
+
+.screening-card__last {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+}
+
+.screening-card__label {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--pf-text2);
+}
+
+.screening-card__date {
+  font-size: 32px;
+  line-height: 44px;
+  font-weight: 700;
+  color: var(--pf-b);
+}
+
+.app .screening-card__next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--pf-text2);
+}
+
+.screening-card__next-icon {
+  flex: none;
+  color: var(--pf-accent);
+}
+
+.screening-card__divider {
+  height: 1px;
+  margin: 17px 0 12px;
+  border: 0;
+  background: var(--pf-line);
+}
+
+/* progress */
+.screening-progress__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--pf-accent);
+}
+
+.screening-progress__track {
+  height: 5px;
+  margin-top: 9px;
+  border-radius: 2.5px;
+  background: var(--pf-track);
+  overflow: hidden;
+}
+
+.screening-progress__bar {
+  height: 100%;
+  border-radius: 2.5px;
+  background: var(--pf-accent);
+}
+
+/* pending questionnaire row */
+.pending-form {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 15px;
+}
+
+.pending-form__icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  color: var(--pf-accent);
+}
+
+.pending-form__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pending-form__title {
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 600;
+  color: var(--pf-b);
+}
+
+.pending-form__sub {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--pf-text2);
+}
+
+.pending-form__btn {
+  flex: none;
+  min-width: 66px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--pf-track);
+  color: var(--pf-b);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* "ดูแผนดูแลของฉัน" */
+.plan-btn {
+  position: relative;
+  width: 100%;
+  height: 40px;
+  margin-top: 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--pf-peach);
+  color: var(--pf-b);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.plan-btn svg {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* ---------- 04 my info ---------- */
+.my-info {
+  margin-top: 28px;   /* card ends y 458, section starts y 486 */
+}
+
+.my-info__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 12px 16px;
+}
+
+.my-info__icon {
+  flex: none;
+  color: var(--pf-accent);
+}
+
+.app .my-info__title {
+  flex: 1;
+  font-size: 19px;
+  line-height: 26px;
+  font-weight: 700;
+  color: var(--pf-b);
+}
+
+
+.my-info__list {
+  margin: 9px 0 0;
+}
+
+.my-info__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  min-height: 41px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--pf-line);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.my-info__row dt {
+  color: var(--pf-text2);
+}
+
+.my-info__row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--pf-b);
+  text-align: right;
+}
+
+/* ---------- breakpoints: keep the page phone-width on larger screens ---------- */
+@media (min-width: 600px) {
+  .profile {
+    max-width: 480px;
+  }
+}
