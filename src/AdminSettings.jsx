@@ -3,11 +3,11 @@ import { api } from "./api.js";
 import Ic from "./staffIcons.jsx";
 import "./adminsettings.css";
 
-// Staff "ตั้งค่า" tab. Calls: GET /admin/config, PUT /admin/config (holidays + holiday_names only),
-// PUT /admin/overrides, DELETE /admin/overrides/:date.
-// Saved: the holiday list (each add / delete / rename saves at once) and the per-day overrides.
-// Not saved anywhere yet: capacity, booking rules and prep notes (no save button), summary cards
-// and the patient preview are display only.
+// Staff "ตั้งค่า" tab. Calls: GET /admin/config, PUT /admin/config, PUT /admin/overrides,
+// DELETE /admin/overrides/:date.
+// Saved at once: the holiday list (each add / delete / rename) and the per-day overrides.
+// Saved with the "บันทึกการตั้งค่า" button: capacity, booking rules and prep notes (EDITABLE below).
+// Summary cards and the patient preview are display only.
 
 const DOCUMENTS = "เตรียมบัตรประชาชน และบัตรนักศึกษาหรือบุคลากร";
 const NOTES = [
@@ -22,10 +22,52 @@ const fmt = (iso, o) =>
 const dayName = (iso) => fmt(iso, { weekday: "long" }).replace(/^วัน/, "");
 const num = (v) => (v === "" || v == null ? 0 : Number(v) || 0);
 
+// Fields saved by the "บันทึกการตั้งค่า" button (PUT /admin/config). The holiday list and the
+// per-day overrides save on their own and must not overwrite unsaved edits to these.
+const editable = (c) => ({
+  sessions: c.sessions.map(({ name, start, capacity, blood_max }) => ({
+    name,
+    start,
+    capacity: String(capacity ?? ""),
+    blood_max: blood_max == null ? "" : String(blood_max),
+  })),
+  days_shown: String(c.days_shown ?? ""),
+  day_cutoff: c.day_cutoff || "",
+  min_lead_working_days: String(c.min_lead_working_days ?? ""),
+  hold_ttl_minutes: String(c.hold_ttl_minutes ?? ""),
+  notes: { fasting: "", blood: "", pm_blood: "", ...c.notes },
+});
+const KEYS = ["sessions", "days_shown", "day_cutoff", "min_lead_working_days", "hold_ttl_minutes", "notes"];
+const pick = (c) => Object.fromEntries(KEYS.map((k) => [k, c[k]]));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const isInt = (v, lo, hi) =>
+  /^\d+$/.test(String(v).trim()) && Number(v) >= lo && Number(v) <= hi;
+
+// Same ranges as the backend (service.update_config); returns a Thai message or "".
+function check(e) {
+  const SES = { AM: "ช่วงเช้า", PM: "ช่วงบ่าย" };
+  for (const s of e.sessions) {
+    if (!s.start) return `กรุณาใส่เวลาเริ่ม${SES[s.name]}`;
+    if (!isInt(s.capacity, 0, 200))
+      return `จำนวนที่รับได้ของ${SES[s.name]}ต้องเป็นเลข 0–200`;
+    if (s.blood_max.trim() !== "" && !isInt(s.blood_max, 0, 200))
+      return `เจาะเลือดสูงสุดของ${SES[s.name]}ต้องเป็นเลข 0–200 หรือเว้นว่าง`;
+  }
+  if (!isInt(e.days_shown, 1, 30)) return "จำนวนวันที่แสดงต้องเป็นเลข 1–30";
+  if (!e.day_cutoff) return "กรุณาใส่เวลาตัดรอบ";
+  if (!isInt(e.min_lead_working_days, 0, 30))
+    return "จองล่วงหน้าต้องเป็นเลข 0–30 วันทำการ";
+  if (!isInt(e.hold_ttl_minutes, 1, 120))
+    return "เวลากันที่นั่งต้องเป็นเลข 1–120 นาที";
+  return "";
+}
+
 export default function AdminSettings() {
   const [c, setC] = useState(null);
   const [error, setError] = useState("");
   const [msg, setMsg] = useState("");
+  const [saved, setSaved] = useState(null); // editable fields as last loaded / saved
+  const [saving, setSaving] = useState(false);
   const [ov, setOv] = useState({
     date: "",
     closed: false,
@@ -37,7 +79,10 @@ export default function AdminSettings() {
 
   useEffect(() => {
     api("/admin/config")
-      .then(setC)
+      .then((r) => {
+        setC(r);
+        setSaved(editable(r));
+      })
       .catch((e) => setError(e.message));
   }, []);
   if (!c)
@@ -63,10 +108,51 @@ export default function AdminSettings() {
     setError("");
     setMsg("");
     try {
-      setC(await fn());
+      const r = await fn();
+      setC((prev) => ({ ...prev, overrides: r.overrides }));
     } catch (e) {
       setError(e.message);
     }
+  };
+
+  const dirty = saved && !same(editable(c), saved);
+  const saveSettings = async () => {
+    setError("");
+    setMsg("");
+    const e = editable(c);
+    const bad = check(e);
+    if (bad) return setError(bad);
+    setSaving(true);
+    try {
+      const r = await api("/admin/config", {
+        method: "PUT",
+        body: {
+          sessions: e.sessions.map((s) => ({
+            name: s.name,
+            start: s.start,
+            capacity: Number(s.capacity),
+            blood_max: s.blood_max.trim() === "" ? null : Number(s.blood_max),
+          })),
+          days_shown: Number(e.days_shown),
+          day_cutoff: e.day_cutoff,
+          min_lead_working_days: Number(e.min_lead_working_days),
+          hold_ttl_minutes: Number(e.hold_ttl_minutes),
+          notes: e.notes,
+        },
+      });
+      setC((prev) => ({ ...prev, ...pick(r) }));
+      setSaved(editable(r));
+      setMsg("บันทึกการตั้งค่าแล้ว มีผลกับการจองครั้งถัดไป");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+  const undo = () => {
+    setError("");
+    setMsg("");
+    setC((prev) => ({ ...prev, ...saved }));
   };
 
   const am = ses("AM"),
@@ -122,6 +208,25 @@ export default function AdminSettings() {
             ความจุแต่ละช่วง กติกาการจอง วันหยุด
             และข้อความที่ผู้ป่วยจะเห็นตอนจองคิว
           </p>
+        </div>
+        <div className="st-actions">
+          {dirty && <span className="st-muted">มีการแก้ไขที่ยังไม่บันทึก</span>}
+          <button
+            type="button"
+            className="st-btn ghost"
+            disabled={!dirty || saving}
+            onClick={undo}
+          >
+            ยกเลิกการแก้ไข
+          </button>
+          <button
+            type="button"
+            className="st-btn primary"
+            disabled={!dirty || saving}
+            onClick={saveSettings}
+          >
+            {saving ? "กำลังบันทึก…" : "บันทึกการตั้งค่า"}
+          </button>
         </div>
       </div>
       {error && (

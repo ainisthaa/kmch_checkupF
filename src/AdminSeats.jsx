@@ -26,9 +26,13 @@ function rangeText(first, last) {
   return `${a.getDate()} ${fmt(first, { month: "short" })} – ${b.getDate()} ${fmt(last, { month: "short" })} ${y}`;
 }
 
+// Seats of a confirmed booking the patient canceled stay taken until staff
+// press "ยกเลิกใน MEDHIS แล้ว" (rule 2026-12-12), so they are not free yet.
+const waitOf = (s) => s.waiting_medhis_cancel || 0;
+
 function dayStatus(r) {
   const cap = r.AM.capacity + r.PM.capacity;
-  const used = r.AM.booked + r.PM.booked;
+  const used = r.AM.booked + r.PM.booked + waitOf(r.AM) + waitOf(r.PM);
   const free = Math.max(0, cap - used);
   if (cap && used >= cap) return { kind: "full", label: "เต็ม", free };
   if (cap && used / cap >= NEAR_FULL)
@@ -55,11 +59,13 @@ export default function AdminSeats({ onGo }) {
     const am = {
       booked: sum((r) => r.AM.booked),
       held: sum((r) => r.AM.held),
+      wait: sum((r) => waitOf(r.AM)),
       cap: sum((r) => r.AM.capacity),
     };
     const pm = {
       booked: sum((r) => r.PM.booked),
       held: sum((r) => r.PM.held),
+      wait: sum((r) => waitOf(r.PM)),
       cap: sum((r) => r.PM.capacity),
     };
     const blood = {
@@ -73,6 +79,7 @@ export default function AdminSeats({ onGo }) {
       booked: am.booked + pm.booked,
       cap: am.cap + pm.cap,
       held: am.held + pm.held,
+      wait: am.wait + pm.wait,
     };
   }, [rows]);
 
@@ -96,6 +103,10 @@ export default function AdminSeats({ onGo }) {
           <p className="as-sub">
             จำนวนที่จองแล้วต่อความจุ
             {rows && rows.length ? ` · ${rangeText(first, last)}` : ""}
+          </p>
+          <p className="as-sub">
+            ที่นั่ง "รอยกเลิกใน MEDHIS" ยังจองไม่ได้
+            จนกว่าจะปิดงานในแท็บงานยกเลิกใน MEDHIS
           </p>
         </div>
         <button className="as-edit" onClick={() => onGo("settings")}>
@@ -134,11 +145,16 @@ export default function AdminSeats({ onGo }) {
               {t && t.held > 0 && (
                 <small className="as-held">+{t.held} กำลังเลือก</small>
               )}
+              {t && t.wait > 0 && (
+                <small className="as-held">
+                  +{t.wait} รอยกเลิกใน MEDHIS
+                </small>
+              )}
             </div>
             {t && (
               <div className="as-total-pills">
                 <span className="as-pill dark">
-                  ว่างอีก {Math.max(0, t.cap - t.booked)} ที่
+                  ว่างอีก {Math.max(0, t.cap - t.booked - t.wait)} ที่
                 </span>
                 <span className="as-pill white">
                   ใช้ไป {pctText(t.booked, t.cap)}
@@ -264,6 +280,7 @@ export default function AdminSeats({ onGo }) {
                           booked={r.AM.booked}
                           cap={r.AM.capacity}
                           held={r.AM.held}
+                          wait={waitOf(r.AM)}
                         />
                       </td>
                       <td>
@@ -271,6 +288,7 @@ export default function AdminSeats({ onGo }) {
                           booked={r.PM.booked}
                           cap={r.PM.capacity}
                           held={r.PM.held}
+                          wait={waitOf(r.PM)}
                         />
                       </td>
                       <td>
@@ -329,12 +347,13 @@ function SessionCard({ icon, title, s, days, blood }) {
             : `${Math.round(s.cap / days)} ที่ต่อวัน · ${pctText(s.booked, s.cap)}`
           : "กำลังโหลด…"}
         {s && s.held > 0 ? ` · +${s.held} กำลังเลือก` : ""}
+        {s && s.wait > 0 ? ` · +${s.wait} รอยกเลิกใน MEDHIS` : ""}
       </small>
     </section>
   );
 }
 
-function Usage({ booked, cap, held }) {
+function Usage({ booked, cap, held, wait }) {
   if (cap == null)
     return (
       <div className="as-use">
@@ -348,6 +367,7 @@ function Usage({ booked, cap, held }) {
       <span>
         <b>{booked}</b> / {cap}
         {held ? <small> +{held} กำลังเลือก</small> : null}
+        {wait ? <small> +{wait} รอยกเลิกใน MEDHIS</small> : null}
       </span>
       <div className="as-bar thin">
         <i style={{ width: pct(booked, cap) + "%" }} />
