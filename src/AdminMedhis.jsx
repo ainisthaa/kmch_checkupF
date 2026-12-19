@@ -106,8 +106,6 @@ export default function AdminMedhis({ onGo }) {
           <p className="am-lead">
             นัดที่ผู้ป่วยยกเลิกหลังจากเจ้าหน้าที่ลงนัดใน MEDHIS ไปแล้ว
             ต้องเข้าไปยกเลิกใน MEDHIS ด้วย
-            ที่นั่งของนัดเหล่านี้ยังถูกกันไว้ และจะว่างให้ผู้ป่วยคนอื่นจองได้เมื่อกด
-            "ยกเลิกใน MEDHIS แล้ว"
           </p>
         </div>
         <div className="am-updated">
