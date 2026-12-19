@@ -187,9 +187,7 @@ export default function AdminHome({ username, onGo }) {
                       {r.patient.display_name || "-"}
                     </div>
                     <div className="ah-meta">
-                      {idText(r.patient)} ·{" "}
-                      {r.packages.join(", ") ||
-                        (r.without_package ? "ไม่ได้เลือกแพ็กเกจ" : "-")}
+                      {idText(r.patient)} · {r.packages.join(", ") || "-"}
                     </div>
                   </div>
                   <span className={"ah-pill " + r.status}>

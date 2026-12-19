@@ -325,12 +325,8 @@ function PackagesView({ go }) {
         <div className="card">
           <h3>ยังไม่มีแพ็กเกจที่เลือกไว้</h3>
           <p>ทำแบบคัดกรองสุขภาพเพื่อเลือกแพ็กเกจที่เหมาะกับท่าน เมื่อทำเสร็จให้กลับมาที่หน้านี้</p>
-          <p className="muted">หรือจองวันได้เลยโดยยังไม่เลือกแพ็กเกจ เจ้าหน้าที่จะช่วยเลือกให้ในวันตรวจ (รับนัดเฉพาะช่วงเช้า และต้องงดน้ำงดอาหารมาก่อน)</p>
         </div>
         <button className="btn primary" onClick={newScreening}>แบบคัดกรองสุขภาพ</button>
-        {hasBooking
-          ? <button className="btn ghost" onClick={() => go("booking")}>ดูนัดของท่าน</button>
-          : <button className="btn ghost" onClick={() => go("selectday")}>จองเลยโดยยังไม่เลือกแพ็กเกจ</button>}
         <button className="btn ghost" onClick={() => go("home")}>กลับ</button>
       </div>
     );

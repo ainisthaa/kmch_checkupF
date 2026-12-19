@@ -111,11 +111,6 @@ export default function SelectDay({ me, onBooked }) {
 
       <h1 className="sd-title sd-title--first">วันที่สามารถเลือกได้</h1>
       <p className="sd-note sd-note--intro">ระบบจะแสดงวันนัดหมายตั้งแต่ 2 วันถัดจากวันนี้เป็นต้นไป</p>
-      {data.without_package && (
-        <p className="sd-note sd-note--intro">
-          ท่านยังไม่ได้เลือกแพ็กเกจ เจ้าหน้าที่จะช่วยเลือกให้ในวันตรวจ จึงรับนัดเฉพาะช่วงเช้า และต้องงดน้ำงดอาหารมาก่อน
-        </p>
-      )}
       <div className="sd-chips sd-chips--date" role="group" aria-label="วันที่">
         {data.days.map((d) => {
           const open = dayOpen(d, data.needs_fasting);

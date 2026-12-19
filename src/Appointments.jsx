@@ -172,9 +172,6 @@ function Detail({ b, me, reasons, go, onChanged }) {
         {b.packages && b.packages.length > 0 && (
           <li className="appt-row"><IconStethoscope className="appt-row__icon" /><span>{b.packages.join(", ")}</span></li>
         )}
-        {b.without_package && (
-          <li className="appt-row"><IconStethoscope className="appt-row__icon" /><span>ยังไม่ได้เลือกแพ็กเกจ (เจ้าหน้าที่ช่วยเลือกในวันตรวจ)</span></li>
-        )}
         {me.display_name && (
           <li className="appt-row appt-row--name"><IconUserAi className="appt-row__icon" /><span>{me.display_name}</span></li>
         )}
@@ -212,7 +209,7 @@ function Detail({ b, me, reasons, go, onChanged }) {
 
             <p className="appt-confirm__note">
               <IconInfo size={18} className="appt-confirm__note-icon" />
-              <span>ยกเลิกแล้วที่นั่งจะคืนให้ผู้อื่น หากต้องการเปลี่ยนวัน ให้ยกเลิกแล้วเลือกวันใหม่ (วันที่ต้องการอาจเต็มได้)</span>
+              <span>ยกเลิกแล้วที่นั่งจะคืนให้ผู้อื่นทันที หากต้องการเปลี่ยนวัน ให้ยกเลิกแล้วเลือกวันใหม่ (วันที่ต้องการอาจเต็มได้)</span>
             </p>
 
             <fieldset className="appt-reasons">

@@ -1,4 +1,4 @@
-> สำเนาของ `specs/checkup_api.md` ใน repo ฝั่ง backend (คัดลอกเมื่อ 2026-12-19) ถ้าสองไฟล์ไม่ตรงกัน ให้ยึดฝั่ง backend
+> สำเนาของ `specs/checkup_api.md` ใน repo ฝั่ง backend (คัดลอกเมื่อ 2026-12-10) ถ้าสองไฟล์ไม่ตรงกัน ให้ยึดฝั่ง backend
 
 # สัญญา API: ระบบจองตรวจสุขภาพ (ใช้ร่วมกันระหว่าง backend และ frontend)
 
@@ -26,6 +26,7 @@
 | `not_registered` | 403 | ยังไม่ได้กรอกข้อมูลตัวตน (HN หรือ ชื่อ/เบอร์/เลขบัตร) |
 | `bad_input` | 400 | ข้อมูลไม่ถูกต้อง (`message` บอกว่าช่องไหน) |
 | `bad_token` | 400 | รหัสสุ่มคัดกรองไม่ถูกต้อง |
+| `no_package` | 400 | ยังไม่มีแพ็กเกจจากการคัดกรอง |
 | `already_booked` | 409 | มีนัดบริการนี้อยู่แล้ว ต้องยกเลิกก่อน |
 | `bad_session` | 400 | ช่วงเวลาไม่ใช่ AM/PM |
 | `fasting_am_only` | 400 | ต้องงดอาหาร เลือกได้แค่ช่วงเช้า |
@@ -50,7 +51,6 @@
 // Booking (มุมมองผู้ป่วย)
 { "id": "…", "date": "2026-12-14", "session": "AM", "session_start": "08:30", "status": "pending_staff",
   "packages": ["โปรแกรมตรวจสุขภาพ อายุ 30–39 ปี"], "items": [ { "code": "FBS", "name": "…" } ],
-  "without_package": false,   // true = จองโดยไม่เลือกแพ็กเกจ (packages, items ว่าง) เจ้าหน้าที่เลือกให้ในวันตรวจ
   "needs_blood": true, "needs_fasting": true,
   "notes": ["งดน้ำงดอาหารตั้งแต่ 23:00 น. ของคืนก่อนวันตรวจ", "มีการเจาะเลือด"],   // ข้อความเตรียมตัว พร้อมแสดง
   "has_slip": false, "can_cancel": true, "created_at": "2026-12-10T09:09" }
@@ -78,24 +78,23 @@ frontend ตัดสินหน้าจอจาก `GET /me`: `consented=fal
 | `POST /screening/session` | – | `{screening_token}` — Quick Reply "แบบคัดกรองสุขภาพ" **ไม่ต้องยินยอมหรือลงทะเบียนก่อน** ต้องมีแค่ header ตัวตน |
 | `POST /consent` | `{consent: true}` | `{consented: true}` — ครั้งแรกที่เปิด mini app |
 | `POST /register` | มี HN: `{hn}` · ไม่มี HN: `{full_name, phone, national_id}` | `{registered: true, display_name}` (ต้องยินยอมก่อน ไม่งั้น `no_consent`) |
-| `GET /my/packages` | – | `{packages: Package[], without_package, needs_blood, needs_fasting, notes: string[]}` ถ้ายังไม่มีแพ็กเกจ `packages` ว่าง `without_package: true` และ `needs_*`/`notes` เป็นค่าของการจองแบบไม่มีแพ็กเกจ (เจาะเลือด + งดอาหาร) |
+| `GET /my/packages` | – | `{packages: Package[], needs_blood, needs_fasting, notes: string[]}` |
 | `GET /booking/days` | – | ดูด้านล่าง |
 | `POST /booking/hold` | `{date, session}` | `{date, session, expires_at, now}` |
 | `POST /booking/confirm` | – | `Booking` (สถานะ `pending_staff`) |
 | `GET /my/booking` | – | `{booking: Booking\|null, last_canceled: {date, session}\|null, cancel_reasons: [{code, label}]}` |
 | `GET /my/booking/slip` | – | ไฟล์รูป (`image/jpeg` หรือ `image/png`) ต้องส่ง header ตัวตน จึงใช้ `<img src>` ตรงๆ ไม่ได้ ให้ fetch เป็น blob |
-| `POST /my/booking/cancel` | `{reason: <code>\|null, wants_reschedule: bool}` | `{canceled: true}` นัด `pending_staff` คืนที่นั่งทันที นัด `confirmed` กันที่นั่งไว้จนเจ้าหน้าที่ยกเลิกใน MEDHIS |
+| `POST /my/booking/cancel` | `{reason: <code>\|null, wants_reschedule: bool}` | `{canceled: true}` |
 
 `GET /booking/days`
 ```jsonc
-{ "needs_blood": true, "needs_fasting": true, "without_package": false,   // true = จองโดยไม่มีแพ็กเกจ
+{ "needs_blood": true, "needs_fasting": true,
   "days": [ { "date": "2026-12-14", "am_available": true, "pm_available": false, "fasting_am_only": true } ],  // 5 วัน
   "sessions": { "AM": "08:30", "PM": "13:00" },
   "hold_ttl_minutes": 15,
   "hold": { "date": "2026-12-14", "session": "AM", "expires_at": "2026-12-10T09:24:00" },   // หรือ null
   "now": "2026-12-10T09:09:00" }       // เวลาเซิร์ฟเวอร์ ใช้คำนวณเวลานับถอยหลัง = expires_at − now
 ```
-- **จองโดยไม่มีแพ็กเกจ (2026-12-19):** ผู้ป่วยที่ยังไม่ได้ทำแบบคัดกรอง หรือไม่ได้เลือกแพ็กเกจ จองได้ เจ้าหน้าที่เลือกแพ็กเกจให้ในวันตรวจ ระบบถือว่า**ต้องเจาะเลือดและงดอาหาร** (แพ็กเกจเกือบทุกตัวเป็นแบบนี้) จึงเลือกได้เฉพาะช่วงเช้าและเห็นข้อความเตรียมตัวเรื่องงดอาหารและเจาะเลือด นัดแบบนี้มี `packages: []`, `items: []`, `without_package: true` ค่าที่ถือว่าเป็นอยู่ที่ `service.py: NO_PACKAGE_NEEDS_BLOOD`, `NO_PACKAGE_NEEDS_FASTING` รหัส error `no_package` เลิกใช้แล้ว
 - `pm_available: false` + `fasting_am_only: true` = ปิดเพราะต้องงดอาหาร (ไม่ใช่เต็ม) ให้แสดงข้อความต่างจาก "เต็ม"
 - เลือกวัน/ช่วงใหม่ = เรียก `hold` ซ้ำ ที่กันไว้เดิมถูกแทน · หลัง `expires_at` ยังเรียก `confirm` ได้ จะสำเร็จถ้าช่วงนั้นยังมีที่
 
@@ -115,12 +114,12 @@ frontend ตัดสินหน้าจอจาก `GET /me`: `consented=fal
 | `GET /admin/bookings/{id}` | – | `AdminBooking` (เลขบัตรเต็ม) |
 | `POST /admin/bookings/{id}/confirm` | `multipart/form-data`: `slip` (ไฟล์ JPEG/PNG ≤ 5 MB), `hn` (ข้อความ ไม่บังคับ) | `AdminBooking` สถานะ `confirmed` |
 | `GET /admin/bookings/{id}/slip` | – | ไฟล์รูป |
-| `POST /admin/bookings/{id}/medhis-canceled` | – | `{ok: true}` ที่นั่งของนัดนี้ว่างให้คนอื่นจองนับจากตอนนี้ (2026-12-12) |
+| `POST /admin/bookings/{id}/medhis-canceled` | – | `{ok: true}` |
 | `GET /admin/config` | – | `Config` |
 | `PUT /admin/config` | บางส่วนของ `Config` (ไม่รวม `overrides`) ถ้าส่ง `holidays` ต้องส่ง**ทั้งรายการ** (แทนของเดิม) วันที่รูปแบบ `YYYY-MM-DD` ไม่เกิน 400 วัน; `holiday_names` ส่งเฉพาะชื่อที่เพิ่มหรือแก้ ชื่อของวันที่ถูกลบจะหายไปเอง วันที่ถูกลบระบบจะไม่เติมกลับมาเอง (ใส่กลับเองได้) `holiday_sources` และ `holiday_auto` ส่งมาก็ไม่มีผล | `Config` |
 | `PUT /admin/overrides` | `{date, closed, am_capacity, pm_capacity, pm_blood_max}` (ค่าว่าง/null = ใช้ค่าปกติ) | `Config` |
 | `DELETE /admin/overrides/{date}` | – | `Config` |
-| `GET /admin/occupancy` | – | 10 วันทำการ: `[{date, AM: {capacity, blood_max, booked, held, waiting_medhis_cancel, blood}, PM: {…}}]` (`waiting_medhis_cancel` = ที่นั่งของนัดที่ยกเลิกแล้วแต่ยังไม่ได้ยกเลิกใน MEDHIS ยังจองไม่ได้) |
+| `GET /admin/occupancy` | – | 10 วันทำการ: `[{date, AM: {capacity, blood_max, booked, held, blood}, PM: {…}}]` |
 
 ```jsonc
 // Config
