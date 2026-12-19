@@ -106,3 +106,29 @@
     gap: 16px;
   }
 }
+/* No package yet (2026-12-19): screening first, or book now without a package. */
+.clinic-choice {
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--c2);
+  border-radius: 20px;
+  background: #fffefc;
+}
+
+.clinic-choice__title {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--c1);
+}
+
+.clinic-choice__text {
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.clinic-choice__actions {
+  display: grid;
+  gap: 10px;
+}

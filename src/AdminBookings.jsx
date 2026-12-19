@@ -114,6 +114,10 @@ function seatInfo(config, all, iso, session) {
 }
 const barTone = (si) => (si.free === 0 ? "full" : si.free <= 3 ? "low" : "ok");
 
+// Booked without a package (2026-12-19): staff pick the package on the day.
+const NO_PKG = "ไม่ได้เลือกแพ็กเกจ";
+const pkgText = (r) => (r.without_package ? NO_PKG : "-");
+
 export default function AdminBookings({
   initialStatus = "pending_staff",
   initialOpen = null,
@@ -163,6 +167,7 @@ export default function AdminBookings({
     () => [...new Set((all || []).flatMap((r) => r.packages))].sort(),
     [all],
   );
+  const anyNoPkg = (all || []).some((r) => r.without_package);
 
   // every filter except status → used for chip counts; then status → table rows
   const base = useMemo(
@@ -171,7 +176,8 @@ export default function AdminBookings({
         if (week && (r.date < week || r.date > addDays(week, 6))) return false;
         if (day && r.date !== day) return false;
         if (period && r.session !== period) return false;
-        if (pkg && !r.packages.includes(pkg)) return false;
+        if (pkg === NO_PKG ? !r.without_package : pkg && !r.packages.includes(pkg))
+          return false;
         if (q) {
           const hay = [
             r.patient.display_name,
@@ -335,6 +341,7 @@ export default function AdminBookings({
                   {p}
                 </option>
               ))}
+              {anyNoPkg && <option value={NO_PKG}>{NO_PKG}</option>}
             </select>
             <span className="ab-sort">เรียงตามวันนัดที่ใกล้ที่สุด</span>
           </div>
@@ -439,7 +446,7 @@ export default function AdminBookings({
                           {phoneText(r.patient.phone)}
                         </td>
                         <td data-label="แพ็กเกจ">
-                          <span className="ab-pkg">{r.packages[0] || "-"}</span>
+                          <span className="ab-pkg">{r.packages[0] || pkgText(r)}</span>
                           {r.packages.length > 1 && (
                             <small>+ อีก {r.packages.length - 1} รายการ</small>
                           )}
@@ -696,7 +703,7 @@ function WeekView({ all, config, week, setWeek, thisWeek, onOpen, onMore }) {
                           </span>
                           <span className="ab-mini-text">
                             <b>{r.patient.display_name || "-"}</b>
-                            <small>{r.packages[0] || "-"}</small>
+                            <small>{r.packages[0] || pkgText(r)}</small>
                           </span>
                           <i
                             className={"ab-dot " + r.status}
@@ -939,6 +946,12 @@ function DetailPanel({ id, all, config, onClose, onChanged }) {
 
               <section>
                 <h3>แพ็กเกจที่เลือก</h3>
+                {b.without_package && (
+                  <p className="ab-muted">
+                    ผู้ป่วยจองโดยยังไม่เลือกแพ็กเกจ ให้ช่วยเลือกแพ็กเกจในวันตรวจ
+                    (ระบบนับเป็นงดอาหาร + เจาะเลือด จึงรับเฉพาะช่วงเช้า)
+                  </p>
+                )}
                 <div className="ab-pkgs">
                   {b.packages.map((p, i) => (
                     <div key={p} className="ab-pkgcard">
@@ -954,14 +967,16 @@ function DetailPanel({ id, all, config, onClose, onChanged }) {
                     </div>
                   ))}
                 </div>
-                <details className="ab-items">
-                  <summary>รายการตรวจ {b.items.length} รายการ</summary>
-                  <ul>
-                    {b.items.map((i) => (
-                      <li key={i.code}>{i.name}</li>
-                    ))}
-                  </ul>
-                </details>
+                {b.items.length > 0 && (
+                  <details className="ab-items">
+                    <summary>รายการตรวจ {b.items.length} รายการ</summary>
+                    <ul>
+                      {b.items.map((i) => (
+                        <li key={i.code}>{i.name}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </section>
 
               <section>
