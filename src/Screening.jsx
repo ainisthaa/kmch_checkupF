@@ -27,8 +27,8 @@ export default function Screening({ token }) {
       <main className="content stack">
         {done ? (
           <>
-            <div className="card"><h3>บันทึกแพ็กเกจที่เลือกแล้ว</h3><p>ปิดหน้านี้ แล้วกลับไปที่โปรแกรมตรวจสุขภาพเพื่อจอง</p></div>
-            <a className="btn primary" href="#/">กลับไปที่โปรแกรมตรวจสุขภาพ</a>
+            <div className="card"><h3>บันทึกแพ็กเกจที่เลือกแล้ว</h3><p>ไปเลือกวันนัดตรวจสุขภาพได้เลย</p></div>
+            <a className="btn primary" href="#/?view=selectday">ไปเลือกวันนัด</a>
           </>
         ) : (
           <>

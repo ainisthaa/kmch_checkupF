@@ -39,6 +39,8 @@
 }
 
 .la-nw { white-space: nowrap; display: inline-block; }
+/* headline: one block per line; a line too wide for the panel wraps only between its nowrap phrases */
+.la-line { display: block; }
 
 /* ---------- Left: brand / visual panel ---------- */
 .la-visual {
@@ -73,10 +75,10 @@
   z-index: 2;
   margin-top: 56px;
   font-weight: 500;
-  font-size: clamp(30px, 3.4vw, 44px);
-  line-height: 1.25;
+  font-size: clamp(30px, 3vw, 38px);
+  line-height: 1.3;
   letter-spacing: -0.01em;
-  max-width: 460px;
+  max-width: 100%;
 }
 .la-lead {
   position: relative;
@@ -85,7 +87,8 @@
   font-size: 15px;
   line-height: 1.6;
   color: rgba(30, 30, 39, .7);
-  max-width: 380px;
+  max-width: 420px;
+  text-wrap: pretty;
 }
 
 .la-floating {
@@ -344,7 +347,7 @@
   .la-shell { grid-template-columns: 1fr; min-height: auto; gap: 12px; }
   .la-visual { padding: 24px; min-height: 0; }
   .la-swoosh { display: none; }
-  .la-headline { margin-top: 28px; font-size: 26px; max-width: 320px; }
+  .la-headline { margin-top: 28px; font-size: 24px; }
   .la-lead { font-size: 14px; max-width: 300px; }
   .la-floating { display: none; }
   .la-panel { padding: 32px 24px 28px; }

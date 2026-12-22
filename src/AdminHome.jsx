@@ -71,7 +71,7 @@ export default function AdminHome({ username, onGo }) {
         <div className="ah-greet-actions">
           <button className="ah-btn light" onClick={() => onGo("seats")}>
             <Ic name="seats" />
-            ดูที่นั่ง
+            ดูจำนวนรับจอง
           </button>
           <button
             className="ah-btn dark"
@@ -119,7 +119,7 @@ export default function AdminHome({ username, onGo }) {
           </div>
           <div className="ah-big">{v ? v.confirmedToday : "–"}</div>
           <p className="ah-meta">
-            {v ? `จาก ${v.capacityToday} ที่นั่ง` : "กำลังโหลด…"}
+            {v ? `จากจำนวนรับจอง ${v.capacityToday}` : "กำลังโหลด…"}
           </p>
         </div>
         <div className="ah-card">
@@ -187,7 +187,9 @@ export default function AdminHome({ username, onGo }) {
                       {r.patient.display_name || "-"}
                     </div>
                     <div className="ah-meta">
-                      {idText(r.patient)} · {r.packages.join(", ") || "-"}
+                      {idText(r.patient)} ·{" "}
+                      {r.packages.join(", ") ||
+                        (r.without_package ? "ไม่ได้เลือกแพ็กเกจ" : "-")}
                     </div>
                   </div>
                   <span className={"ah-pill " + r.status}>
@@ -233,7 +235,7 @@ export default function AdminHome({ username, onGo }) {
               <span className="ah-ic">
                 <Ic name="seats" />
               </span>
-              ที่นั่งรอบวันนี้
+              จำนวนรับจองรอบวันนี้
             </h2>
             <button className="ah-more on-dark" onClick={() => onGo("seats")}>
               <Ic name="edit" size={16} />

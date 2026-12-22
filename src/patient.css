@@ -650,3 +650,42 @@
     max-width: 600px;
   }
 }
+/* ---------- toast (e.g. "ยกเลิกนัดสำเร็จ"): floats above the bottom nav, fades out after 3s ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-bottom) + var(--nav-h) + 16px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 12px 20px 12px 16px;
+  border: 1.5px solid #3481ff;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(52, 129, 255, 0.18);
+  color: #ff7800;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: toast-life 3s ease-out forwards;
+}
+
+.toast__icon {
+  flex: none;
+  color: #ff7800;
+}
+
+@keyframes toast-life {
+  0% { opacity: 0; transform: translate(-50%, 12px); }
+  8%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}

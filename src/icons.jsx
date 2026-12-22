@@ -6,9 +6,12 @@ import {
   ArrowRight01Icon,
   Calendar03Icon,
   CalendarXIcon,
+  CheckmarkCircle02Icon,
   Cancel01Icon,
   Clock01Icon,
   File01Icon,
+  FileClockIcon,
+  FileViewIcon,
   HealtcareIcon,
   HeartPulseIcon,
   Home07Icon,
@@ -58,6 +61,9 @@ export const IconView = make(ViewIcon);
 export const IconClose = make(Cancel01Icon);
 export const IconFile = make(File01Icon);
 export const IconClock = make(Clock01Icon);
+export const IconFileView = make(FileViewIcon);
+export const IconFileClock = make(FileClockIcon);
+export const IconCheck = make(CheckmarkCircle02Icon);
 export const IconMedicalFile = make(MedicalFileIcon); // stands in for "medical-documentation" (not in the free set)
 
 // The "ดูทั้งหมด" chevron is a plain 6 x 12 shape in the spec, not a named icon.

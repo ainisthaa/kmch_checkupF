@@ -29,7 +29,7 @@ export default function Finish({ me, booking }) {
         <li className="sd-review__row"><IconHealthcare className="sd-review__icon" /><span>{CLINIC_NAME}</span></li>
         <li className="sd-review__row">
           <IconCalendar className="sd-review__icon" />
-          <span>วันที่ {longDate(booking.date)} ({SESSION[booking.session]} {booking.session_start} น.)</span>
+          <span>วันที่ {longDate(booking.date)} ({SESSION[booking.session]})</span>
         </li>
         <li className="sd-review__row"><IconUser className="sd-review__icon" /><span>{me.display_name}</span></li>
       </ul>

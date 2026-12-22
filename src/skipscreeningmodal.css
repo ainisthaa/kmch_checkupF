@@ -1,0 +1,88 @@
+/* SkipScreeningModal: overlay matches .appt-sheet in appointments.css. */
+.skip-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(64, 85, 116, 0.4);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: skip-fade 0.18s ease-out;
+}
+
+.skip-modal {
+  width: min(351px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 20px 16px;
+  border-radius: 20px;
+  background: #fffefc;
+  box-shadow: 0 12px 32px rgba(64, 85, 116, 0.2);
+  text-align: center;
+  animation: skip-pop 0.2s ease-out;
+}
+
+.skip-modal__icon {
+  color: var(--c1);
+}
+
+.app .skip-modal__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--c1);
+}
+
+.app .skip-modal__desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--c3);
+}
+
+.skip-modal .alert {
+  align-self: stretch;
+  text-align: left;
+}
+
+.skip-modal__actions {
+  align-self: stretch;
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.skip-modal__close {
+  justify-self: center;
+  padding: 6px 16px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: var(--c2);
+  cursor: pointer;
+}
+
+.skip-modal__close:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@keyframes skip-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes skip-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}

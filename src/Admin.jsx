@@ -6,6 +6,7 @@ import AdminBookings from "./AdminBookings.jsx";
 import AdminSeats from "./AdminSeats.jsx";
 import AdminSettings from "./AdminSettings.jsx";
 import AdminMedhis from "./AdminMedhis.jsx";
+import AdminHolidays from "./AdminHolidays.jsx";
 import kmchLogo from "./img/kmch-logo.png";
 import Ic from "./staffIcons.jsx";
 
@@ -32,7 +33,8 @@ export default function Admin() {
     ["home", "หน้าหลัก"],
     ["bookings", "รายการจอง"],
     ["medhis", "งานยกเลิกใน MEDHIS"],
-    ["seats", "ที่นั่ง"],
+    ["seats", "จำนวนรับจอง"],
+    ["holidays", "ปฏิทินวันหยุด"],
     ["settings", "ตั้งค่า"],
   ];
   const go = (k, opts = {}) => {
@@ -85,6 +87,7 @@ export default function Admin() {
       )}
       {tab === "seats" && <AdminSeats onGo={go} />}
       {tab === "settings" && <AdminSettings />}
+      {tab === "holidays" && <AdminHolidays />}
       {tab === "medhis" && <AdminMedhis onGo={go} />}
     </div>
   );

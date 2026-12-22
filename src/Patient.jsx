@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { api, resetUid, thDate } from "./api.js";
 import {
-  Chevron, IconAddToList, IconCalendar, IconCalendarX, IconHealthcare, IconHome, IconPropertyEdit, IconStethoscope, IconTaskDaily, IconUserCircle,
+  Chevron, IconAddToList, IconCalendar, IconCalendarX, IconCheck, IconHealthcare, IconHome, IconPropertyEdit, IconStethoscope, IconTaskDaily, IconUserCircle,
 } from "./icons.jsx";
 import heroImg from "./img/สอบถามและให้คำแนะนำยา-4.png";
 import packageImg from "./img/29.png";
@@ -11,6 +11,7 @@ import SelectDay from "./SelectDay.jsx";
 import Finish from "./Finish.jsx";
 import StatusBadge from "./StatusBadge.jsx";
 import UserInfo from "./UserInfo.jsx";
+import SkipScreeningModal from "./SkipScreeningModal.jsx";
 import Profile from "./Profile.jsx";
 import { AppointmentDetail, AppointmentList } from "./Appointments.jsx";
 
@@ -23,12 +24,27 @@ export default function Patient() {
   const [view, setView] = useState("home");     // home | typeclinic | selectday | finish | packages | appointments | booking | profile
   const [error, setError] = useState("");
   const [finished, setFinished] = useState(null);   // booking just sent, for the Finish page
+  const [toast, setToast] = useState("");            // short message that fades out by itself
+  // Deep link #/?view=selectday (the button at the end of the screening): once registered, go straight to
+  // the day picker, or to the booking if there is one already. Read once, then the URL is cleaned.
+  const [wanted, setWanted] = useState(() => new URLSearchParams(window.location.hash.split("?")[1] || "").get("view"));
 
   const load = useCallback(async () => {
     try { setMe(await api("/me")); setError(""); } catch (e) { setError(e.message); }
   }, []);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { window.scrollTo(0, 0); }, [view]);
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(""), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
+  useEffect(() => {
+    if (wanted !== "selectday" || !me || !me.registered) return;
+    setView(me.has_booking ? "booking" : "selectday");
+    setWanted(null);
+    window.history.replaceState(null, "", "#/");
+  }, [wanted, me]);
 
   const registered = me && me.registered;
   const go = (v) => setView(v);
@@ -39,7 +55,8 @@ export default function Patient() {
   else if (registered && view === "finish" && finished) body = <Finish me={me} booking={finished} />;
   else if (registered && view === "packages") body = <Page><PackagesView go={go} /></Page>;
   else if (registered && view === "appointments") body = <AppointmentList me={me} go={go} />;
-  else if (registered && view === "booking") body = <AppointmentDetail me={me} go={go} reload={load} />;
+  else if (registered && view === "booking") body = <AppointmentDetail me={me} go={go}
+    onCanceled={() => { load(); go("home"); setToast("ยกเลิกนัดสำเร็จ"); }} />;
   else if (registered && view === "profile") body = <Profile me={me} go={go} openScreening={openScreening} />;
   else {
     body = (
@@ -61,6 +78,12 @@ export default function Patient() {
         <button className="link" onClick={() => { resetUid(); window.location.reload(); }}>เริ่มเป็นผู้ใช้ใหม่</button>
       </footer>
       {registered && <BottomNav view={view} go={go} />}
+      {toast && (
+        <div key={toast} className="toast" role="status">
+          <IconCheck size={20} strokeWidth={2} className="toast__icon" />
+          <span>{toast}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -304,6 +327,9 @@ function PackagesView({ go }) {
   const [pk, setPk] = useState(null);
   const [hasBooking, setHasBooking] = useState(false);
   const [error, setError] = useState("");
+  const [asking, setAsking] = useState(false);     // no package: modal "screening or book without one"
+  const [busy, setBusy] = useState(false);
+  const [modalError, setModalError] = useState("");
 
   useEffect(() => {
     Promise.all([api("/my/packages"), api("/my/booking")])
@@ -315,19 +341,30 @@ function PackagesView({ go }) {
     try { await openScreening(); } catch (e) { setError(e.message); }
   }
 
+  async function screenFromModal() {
+    setBusy(true); setModalError("");
+    try { await openScreening(); } catch (e) { setModalError(e.message); setBusy(false); }
+  }
+
   if (error) return <div className="stack"><div className="alert error">{error}</div><button className="btn ghost" onClick={() => go("home")}>กลับ</button></div>;
   if (!pk) return <p className="muted">กำลังโหลด…</p>;
 
-  if (!pk.packages.length) {
+  if (pk.without_package || !pk.packages.length) {
     return (
       <div className="stack">
         <h2>แพ็กเกจสุขภาพ</h2>
         <div className="card">
           <h3>ยังไม่มีแพ็กเกจที่เลือกไว้</h3>
-          <p>ทำแบบคัดกรองสุขภาพเพื่อเลือกแพ็กเกจที่เหมาะกับท่าน เมื่อทำเสร็จให้กลับมาที่หน้านี้</p>
+          <p>ทำแบบคัดกรองสุขภาพเพื่อเลือกแพ็กเกจที่เหมาะกับท่าน หรือจองวันได้เลยโดยยังไม่เลือกแพ็กเกจ เจ้าหน้าที่จะช่วยเลือกให้ในวันตรวจ (รับนัดเฉพาะช่วงเช้า และต้องงดน้ำงดอาหารมาก่อน)</p>
         </div>
-        <button className="btn primary" onClick={newScreening}>แบบคัดกรองสุขภาพ</button>
+        {hasBooking
+          ? <button className="btn primary" onClick={() => go("booking")}>ดูนัดของท่าน</button>
+          : <button className="btn primary" onClick={() => { setModalError(""); setAsking(true); }}>จองการนัดหมาย</button>}
         <button className="btn ghost" onClick={() => go("home")}>กลับ</button>
+        {asking && (
+          <SkipScreeningModal busy={busy} error={modalError} onScreen={screenFromModal}
+            onSkip={() => go("selectday")} onClose={() => setAsking(false)} />
+        )}
       </div>
     );
   }

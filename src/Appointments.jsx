@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api, imageUrl, SESSION } from "./api.js";
-import { IconArrowRight, IconCalendar, IconCalendarX, IconClock, IconClose, IconFile, IconHealthcare, IconInfo, IconStethoscope, IconUserAi, IconView } from "./icons.jsx";
+import { IconArrowRight, IconCalendar, IconCalendarX, IconClose, IconFileClock, IconFileView, IconHealthcare, IconInfo, IconStethoscope, IconUserAi } from "./icons.jsx";
 import StatusBadge from "./StatusBadge.jsx";
 import UserInfo from "./UserInfo.jsx";
 import "./appointments.css";
@@ -39,9 +39,10 @@ export function AppointmentList({ me, go }) {
   }, []);
 
   const groups = data ? byMonth(toList(data)) : [];
+  const empty = data && !groups.length;
 
   return (
-    <main className="appt-page">
+    <main className={`appt-page${empty ? " appt-page--empty" : ""}`}>
       <UserInfo me={me} />
       <h1 className="appt-title">การนัดหมายทั้งหมด</h1>
       <hr className="appt-divider" />
@@ -51,7 +52,7 @@ export function AppointmentList({ me, go }) {
       {data && data.last_canceled && !data.booking && (
         <div className="alert info">ยกเลิกนัด{longDate(data.last_canceled.date)}แล้ว</div>
       )}
-      {data && !groups.length && (
+      {empty && (
         <div className="appointments__empty appt-empty">
           <IconCalendarX size={45} className="appointments__empty-icon" />
           <p className="appointments__empty-text">ขณะนี้ยังไม่มีการนัดหมาย</p>
@@ -87,7 +88,8 @@ export function AppointmentList({ me, go }) {
 }
 
 // ---------- Appointment Detail (+ ย้อนกลับ / ยกเลิกนัด when can_cancel) ----------
-export function AppointmentDetail({ me, go, reload }) {
+// ยกเลิกนัด cancels at once (no confirm dialog, no reason); the parent then shows a toast.
+export function AppointmentDetail({ me, go, onCanceled }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
@@ -120,20 +122,14 @@ export function AppointmentDetail({ me, go, reload }) {
           </div>
         </>
       )}
-      {b && (
-        <Detail b={b} me={me} reasons={data.cancel_reasons} go={go}
-          onChanged={async (again) => { await reload(); go(again ? "selectday" : "home"); }} />
-      )}
+      {b && <Detail b={b} me={me} go={go} onCanceled={onCanceled} />}
     </main>
   );
 }
 
-function Detail({ b, me, reasons, go, onChanged }) {
+function Detail({ b, me, go, onCanceled }) {
   const [slip, setSlip] = useState(null);
-  const [asking, setAsking] = useState(false);
   const [viewing, setViewing] = useState(false);
-  const [reason, setReason] = useState("");
-  const [again, setAgain] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -146,16 +142,15 @@ function Detail({ b, me, reasons, go, onChanged }) {
   async function cancel() {
     setBusy(true); setError("");
     try {
-      await api("/my/booking/cancel", { method: "POST", body: { reason: reason || null, wants_reschedule: again } });
-      await onChanged(again);
-    } catch (e) { setError(e.message); }
-    finally { setBusy(false); }
+      await api("/my/booking/cancel", { method: "POST", body: { reason: null, wants_reschedule: false } });
+      onCanceled();
+    } catch (e) { setError(e.message); setBusy(false); }
   }
 
   return (
     <>
       <button type="button" className="appt-view-btn" onClick={() => setViewing(true)}>
-        <IconView size={20} className="appt-view-btn__icon" />
+        <IconFileView size={20} className="appt-view-btn__icon" />
         <span>ดูใบนัด</span>
       </button>
 
@@ -167,10 +162,13 @@ function Detail({ b, me, reasons, go, onChanged }) {
         <li className="appt-row"><IconHealthcare className="appt-row__icon" /><span>{CLINIC_NAME}</span></li>
         <li className="appt-row">
           <IconCalendar className="appt-row__icon" />
-          <span>วันที่ {longDate(b.date)}<br /><span className="appt-row__sub">{SESSION[b.session]} เริ่ม {b.session_start} น.</span></span>
+          <span>วันที่ {longDate(b.date)}<br /><span className="appt-row__sub">{SESSION[b.session]}</span></span>
         </li>
         {b.packages && b.packages.length > 0 && (
           <li className="appt-row"><IconStethoscope className="appt-row__icon" /><span>{b.packages.join(", ")}</span></li>
+        )}
+        {b.without_package && (
+          <li className="appt-row"><IconStethoscope className="appt-row__icon" /><span>ยังไม่ได้เลือกแพ็กเกจ (เจ้าหน้าที่ช่วยเลือกในวันตรวจ)</span></li>
         )}
         {me.display_name && (
           <li className="appt-row appt-row--name"><IconUserAi className="appt-row__icon" /><span>{me.display_name}</span></li>
@@ -190,52 +188,13 @@ function Detail({ b, me, reasons, go, onChanged }) {
         <SlipModal date={b.date} hasSlip={b.has_slip} slip={slip} onClose={() => setViewing(false)} />
       )}
 
+      {error && <div className="alert error">{error}</div>}
       {b.can_cancel && (
         <div className="appt-actions">
-          <button type="button" className="appt-btn appt-btn--back" onClick={() => go("appointments")}>ย้อนกลับ</button>
-          <button type="button" className="appt-btn appt-btn--cancel" onClick={() => setAsking(true)}>ยกเลิกนัด</button>
-        </div>
-      )}
-
-      {asking && (
-        <div className="appt-sheet" role="presentation" onClick={() => !busy && setAsking(false)}>
-          <section className="appt-confirm" role="dialog" aria-modal="true" aria-labelledby="appt-confirm-title"
-            onClick={(e) => e.stopPropagation()}>
-            <header className="appt-confirm__head">
-              <IconCalendarX size={40} className="appt-confirm__icon" />
-              <h2 id="appt-confirm-title" className="appt-confirm__title">ยืนยันการยกเลิกนัด</h2>
-              <p className="appt-confirm__when">วันที่ {longDate(b.date)}</p>
-            </header>
-
-            <p className="appt-confirm__note">
-              <IconInfo size={18} className="appt-confirm__note-icon" />
-              <span>ยกเลิกแล้วที่นั่งจะคืนให้ผู้อื่นทันที หากต้องการเปลี่ยนวัน ให้ยกเลิกแล้วเลือกวันใหม่ (วันที่ต้องการอาจเต็มได้)</span>
-            </p>
-
-            <fieldset className="appt-reasons">
-              <legend className="appt-reasons__label">เหตุผล <span>(ไม่บังคับ)</span></legend>
-              {[{ code: "", label: "ไม่ระบุ" }, ...reasons].map((r) => (
-                <label key={r.code || "none"} className={"appt-reason" + (reason === r.code ? " is-selected" : "")}>
-                  <input type="radio" name="cancel-reason" value={r.code} checked={reason === r.code}
-                    onChange={() => setReason(r.code)} disabled={busy} />
-                  <span>{r.label}</span>
-                </label>
-              ))}
-            </fieldset>
-
-            <label className="appt-check">
-              <input type="checkbox" checked={again} onChange={(e) => setAgain(e.target.checked)} disabled={busy} />
-              <span>เลือกวันใหม่ต่อเลย</span>
-            </label>
-
-            {error && <div className="alert error">{error}</div>}
-            <div className="appt-actions appt-actions--confirm">
-              <button type="button" className="appt-btn appt-btn--back" disabled={busy} onClick={() => setAsking(false)}>ย้อนกลับ</button>
-              <button type="button" className="appt-btn appt-btn--cancel" disabled={busy} onClick={cancel}>
-                {busy ? "กำลังยกเลิก…" : "ยกเลิกนัด"}
-              </button>
-            </div>
-          </section>
+          <button type="button" className="appt-btn appt-btn--back" disabled={busy} onClick={() => go("appointments")}>ย้อนกลับ</button>
+          <button type="button" className="appt-btn appt-btn--cancel" disabled={busy} onClick={cancel}>
+            {busy ? "กำลังยกเลิก…" : "ยกเลิกนัด"}
+          </button>
         </div>
       )}
     </>
@@ -280,14 +239,9 @@ function SlipModal({ date, hasSlip, slip, onClose }) {
             </div>
           ) : (
             <div className="slip-modal__empty">
-              <div className="slip-modal__empty-icon">
-                <IconFile size={60} strokeWidth={1.4} className="slip-modal__file" />
-                <span className="slip-modal__badge"><IconClock size={26} strokeWidth={1.8} /></span>
-              </div>
-              <div className="slip-modal__empty-text">
-                <h3 className="slip-modal__empty-title">เจ้าหน้าที่ยังไม่ได้อัพโหลดใบนัด</h3>
-                <p className="slip-modal__empty-desc">ใบนัดจะแสดงที่นี่หลังเจ้าหน้าที่ยืนยันและอัพโหลดเรียบร้อยแล้ว กรุณากลับมาตรวจสอบอีกครั้ง</p>
-              </div>
+              <IconFileClock size={48} className="slip-modal__empty-icon" />
+              <h3 className="slip-modal__empty-title">ยังไม่มีใบนัด</h3>
+              <p className="slip-modal__empty-desc">เจ้าหน้าที่จะอัพโหลดใบนัดให้หลังยืนยันนัดหมาย<br />กรุณากลับมาตรวจสอบอีกครั้ง</p>
             </div>
           )}
         </div>

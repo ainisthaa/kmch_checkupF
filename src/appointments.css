@@ -36,8 +36,17 @@
   color: var(--appt-primary);
 }
 
-.appt-empty {
-  margin-top: 24px;
+/* "การนัดหมายทั้งหมด" empty state: icon + text only, no box (unlike Home's .appointments__empty) */
+.appointments__empty.appt-empty {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+}
+
+/* no appointments: the empty state fills the space under the title and sits in its middle */
+.appt-page--empty {
+  display: flex;
+  flex-direction: column;
 }
 
 /* ---------- 3.2 title + divider ---------- */
@@ -443,71 +452,37 @@
   color: var(--appt-primary);
 }
 
-/* state B: not uploaded yet */
+/* state B: not uploaded yet. Same pattern as the app's other empty states (.appointments__empty):
+   one plain muted icon, short text, a thin solid frame; the modal shrinks to fit. */
 .slip-modal__empty {
-  min-height: min(520px, calc(100dvh - 200px));
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 24px;
-  padding: 32px;
-  border: 2px dashed var(--appt-divider);
-  border-radius: 12px;
-  background: #fbfcfc;
-  overflow-y: auto;
+  gap: 4px;
+  padding: 32px 20px;
+  border: 1px solid var(--appt-divider);
+  border-radius: 20px;
+  text-align: center;
 }
 
 .slip-modal__empty-icon {
-  position: relative;
-  flex: none;
-  width: 128px;
-  height: 128px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #ffe7cb 0%, #dfe8eb 100%);
-}
-
-.slip-modal__file {
-  color: var(--appt-primary);
-}
-
-.slip-modal__badge {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(64, 85, 116, 0.15);
-  color: var(--appt-accent);
-}
-
-.slip-modal__empty-text {
-  max-width: 380px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: center;
+  margin-bottom: 8px;
+  color: rgba(111, 161, 190, 0.6);
 }
 
 .app .slip-modal__empty-title {
   margin: 0;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
-  line-height: 30px;
+  line-height: 24px;
   color: var(--appt-title);
 }
 
 .app .slip-modal__empty-desc {
   margin: 0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 400;
-  line-height: 24px;
+  line-height: 21px;
   color: var(--appt-primary);
 }
 
@@ -550,9 +525,7 @@
   color: #fff;
 }
 
-/* ---------- cancel confirm popup ----------
-   One palette for every control: #457492 (selected, ticks), #D9E3E5 (lines, idle borders), orange only
-   for the cancel itself (icon, date, button). Header centred, everything below left-aligned on one edge. */
+/* ---------- overlay (slip modal) ---------- */
 .appt-sheet {
   position: fixed;
   inset: 0;
@@ -565,224 +538,6 @@
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   animation: appt-fade 0.18s ease-out;
-}
-
-.appt-confirm {
-  width: min(351px, 100%);
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 24px 20px 20px;
-  border-radius: 20px;
-  background: #fffefc;
-  box-shadow: 0 12px 32px rgba(64, 85, 116, 0.2);
-  color: var(--appt-primary);
-  animation: appt-pop 0.2s ease-out;
-}
-
-/* header */
-.appt-confirm__head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.appt-confirm__icon {
-  color: var(--appt-accent);
-}
-
-.app .appt-confirm__title {
-  margin-top: 10px;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 27px;
-  color: var(--appt-title);
-}
-
-.app .appt-confirm__when {
-  margin-top: 2px;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
-  color: var(--appt-accent);
-}
-
-/* note */
-.app .appt-confirm__note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgba(217, 227, 229, 0.45);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  color: var(--appt-primary);
-}
-
-.appt-confirm__note-icon {
-  flex: none;
-  color: var(--appt-primary);
-}
-
-/* reasons */
-.appt-reasons {
-  min-width: 0;
-  margin: 0;
-  padding: 16px 0 0;
-  border: 0;
-  border-top: 1px solid var(--appt-divider);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.appt-reasons__label {
-  float: left;
-  /* keeps the legend inside the fieldset, under the line */
-  width: 100%;
-  margin-bottom: 2px;
-  padding: 0;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 21px;
-  color: var(--appt-title);
-}
-
-.appt-reasons__label span {
-  font-weight: 400;
-  color: var(--appt-primary);
-  opacity: 0.7;
-}
-
-.appt-reason {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid var(--appt-divider);
-  border-radius: 14px;
-  background: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 21px;
-  color: var(--appt-primary);
-  cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
-}
-
-.appt-reason:hover {
-  border-color: #c1d3dd;
-}
-
-.appt-reason.is-selected {
-  border-color: var(--appt-primary);
-  background: rgba(69, 116, 146, 0.07);
-}
-
-/* reschedule */
-.appt-check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px 16px 0;
-  border-top: 1px solid var(--appt-divider);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 21px;
-  color: var(--appt-primary);
-  cursor: pointer;
-}
-
-.appt-reason span,
-.appt-check span {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* radio + checkbox drawn in CSS, same size, same colour (styles.css gives every input width 100% +
-   padding, so everything is reset here) */
-.appt-confirm .appt-reason input,
-.appt-confirm .appt-check input {
-  appearance: none;
-  box-sizing: border-box;
-  min-width: 18px;
-  aspect-ratio: 1;
-  -webkit-appearance: none;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  padding: 0;
-  border: 1.5px solid #c1d3dd;
-  background: #fff;
-  cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
-}
-
-/* reason and reschedule look the same: round radio with a dot. The reschedule control stays a checkbox
-   underneath so it can still be switched off. */
-.appt-reason input,
-.appt-check input {
-  border-radius: 50%;
-}
-
-.appt-reason input::after,
-.appt-check input::after {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--appt-primary);
-  transform: scale(0);
-  transition: transform 0.15s;
-}
-
-.appt-reason input:checked,
-.appt-check input:checked {
-  border-color: var(--appt-primary);
-}
-
-.appt-reason input:checked::after,
-.appt-check input:checked::after {
-  transform: scale(1);
-}
-
-.appt-reason input:focus-visible,
-.appt-check input:focus-visible {
-  outline: 2px solid var(--appt-primary);
-  outline-offset: 2px;
-}
-
-.appt-reason input:disabled,
-.appt-check input:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.appt-confirm .alert {
-  margin: 0;
-}
-
-/* buttons share the width evenly */
-.appt-actions--confirm {
-  gap: 12px;
-  margin-top: 4px;
-}
-
-.app .appt-actions--confirm .appt-btn {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  padding: 0 8px;
 }
 
 @keyframes appt-fade {
@@ -801,7 +556,6 @@
 @media (prefers-reduced-motion: reduce) {
 
   .appt-sheet,
-  .appt-confirm,
   .slip-modal {
     animation: none;
   }
@@ -839,17 +593,7 @@
   }
 
   .slip-modal__empty {
-    padding: 24px 16px;
-  }
-
-  .app .slip-modal__empty-title {
-    font-size: 18px;
-    line-height: 27px;
-  }
-
-  .app .slip-modal__empty-desc {
-    font-size: 14px;
-    line-height: 21px;
+    padding: 28px 16px;
   }
 }
 

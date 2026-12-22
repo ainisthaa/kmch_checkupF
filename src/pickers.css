@@ -1,0 +1,325 @@
+/* Time / date / number controls for the staff pages (Pickers.jsx). Uses the --st-* colours of .st. */
+.pk {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.pk-bare {
+  flex: 1;
+}
+
+.pk-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pk-trigger .ic {
+  flex: none;
+  color: var(--st-blue);
+}
+
+.pk-trigger:hover {
+  border-color: var(--st-blue);
+}
+
+.pk-trigger.is-open {
+  border-color: var(--st-blue);
+  box-shadow: 0 0 0 3px rgba(96, 121, 249, 0.18);
+}
+
+.pk-bare .pk-trigger {
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.pk-val {
+  color: var(--st-dark);
+  white-space: nowrap;
+}
+
+.pk-ph {
+  color: var(--st-placeholder);
+  white-space: nowrap;
+}
+
+/* ---------- popover ---------- */
+.pk-pop {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 8px);
+  left: 0;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid var(--st-grey);
+  border-radius: 28px;
+  box-shadow: 0 18px 40px -12px rgba(27, 30, 40, 0.28);
+  padding: 16px;
+  color: var(--st-dark);
+  font-size: 14px;
+  font-weight: 500;
+  animation: pk-in 0.14s ease-out;
+}
+
+.pk-pop.up {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+@keyframes pk-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.pk-pop button {
+  font: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+}
+
+.pk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--st-light);
+}
+
+.pk-pop .pk-done {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--st-blue);
+  color: #fff;
+  font-weight: 600;
+}
+
+.pk-pop .pk-link {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--st-muted);
+}
+
+.pk-pop .pk-link:hover {
+  background: var(--st-light);
+}
+
+/* ---------- time ---------- */
+.pk-time {
+  width: 200px;
+}
+
+.pk-time-head,
+.pk-time-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pk-time-head {
+  margin-bottom: 6px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--st-muted);
+}
+
+.pk-col {
+  height: 216px;
+  border-radius: 20px;
+  background: #FAFBFE;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--st-grey) transparent;
+}
+
+.pk-col button {
+  flex: none;
+  height: 36px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pk-col button:hover {
+  background: var(--st-light);
+}
+
+.pk-col button.pk-on {
+  background: var(--st-blue);
+  color: #fff;
+  font-weight: 700;
+}
+
+.pk-preview {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- date ---------- */
+.pk-date {
+  width: 300px;
+}
+
+.pk-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.pk-cal-head b {
+  font-size: 15px;
+}
+
+.pk-pop .pk-nav {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--st-light);
+}
+
+.pk-pop .pk-nav:hover {
+  background: var(--st-grey);
+}
+
+.pk-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.pk-week span {
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--st-muted);
+}
+
+.pk-grid .we {
+  color: #C2410C;
+}
+
+.pk-grid button {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pk-grid button:hover:not(:disabled) {
+  background: var(--st-light);
+}
+
+.pk-grid button.pk-today {
+  box-shadow: inset 0 0 0 1.5px var(--st-blue);
+  color: var(--st-blue);
+  font-weight: 700;
+}
+
+.pk-grid button.pk-on {
+  background: var(--st-blue);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+.pk-grid button:disabled {
+  color: var(--st-grey);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* ---------- number ---------- */
+.pk-num {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pk-num-btns {
+  display: flex;
+  gap: 4px;
+  order: 2;
+}
+
+.pk-num-btns button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--st-light);
+  color: var(--st-dark);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.pk-num-btns button:hover:not(:disabled) {
+  background: var(--st-blue);
+  color: #fff;
+}
+
+.pk-num-btns button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Hide the browser's spin arrows on any number box left on the staff pages. */
+.st input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.st input[type="number"]::-webkit-inner-spin-button,
+.st input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Inside a Rule (.st-unit): number, then unit, then the − / + buttons. */
+.st-unit .pk-num {
+  display: contents;
+}
+
+.st-unit .pk-num-btns {
+  order: 2;
+  margin-right: -10px;
+}
+
+.st-unit .pk-num input {
+  order: 0;
+}
+
+.st-unit > span:not(.pk-num):not(.pk) {
+  order: 1;
+}

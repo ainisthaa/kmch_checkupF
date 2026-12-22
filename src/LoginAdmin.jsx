@@ -34,10 +34,11 @@ export default function LoginAdmin({ onDone }) {
     <div className="la">
       <main className="la-shell">
         <section className="la-visual" aria-hidden="true">
+          {/* Thick "K" stroke, same style and place as the old "U" swoosh */}
           <svg className="la-swoosh" viewBox="0 0 560 560" fill="none">
-            <path d="M120 40 V300 a160 160 0 0 0 320 0 V40" stroke="#C9EA4A" strokeWidth="96" strokeLinecap="round" />
+            <path d="M130 60 V500 M430 60 L150 290 L430 500" stroke="#C9EA4A" strokeOpacity=".5"
+              strokeWidth="80" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-
           <div className="la-brand">
             <div className="la-brand-mark">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -46,12 +47,15 @@ export default function LoginAdmin({ onDone }) {
             </div>
             <div>
               <div className="la-brand-name">Staff Portal</div>
-              <div className="la-brand-sub">ระบบจัดการนัดหมายและคิว</div>
+              <div className="la-brand-sub">ระบบจัดการนัดหมายและรายการจอง</div>
             </div>
           </div>
 
-          <h2 className="la-headline"><span className="la-nw">ดูแลคิวและตารางแพทย์</span> <span className="la-nw">ได้ครบในหน้าเดียว</span></h2>
-          <p className="la-lead">ยืนยันนัดหมาย จัดคิวบริการ และเช็กตารางแพทย์ประจำวันได้ทันที</p>
+          <h3 className="la-headline">
+            <span className="la-line"><span className="la-nw">ดูรายการนัดหมาย</span><wbr /><span className="la-nw">และตารางแพทย์</span></span>
+            <span className="la-line la-nw">ได้ครบในหน้าเดียว</span>
+          </h3>
+          <p className="la-lead">ยืนยันนัดหมาย จัดการการนัดหมาย และเช็กตารางแพทย์ประจำวันได้ทันที</p>
 
           <div className="la-floating">
             <div className="la-mini">
@@ -70,19 +74,19 @@ export default function LoginAdmin({ onDone }) {
 
             <div className="la-mini dark">
               <div className="la-mini-title">
-                <span className="la-dot">คิวถัดไป</span>
+                <span className="la-dot">รายการจองถัดไป</span>
                 <span className="la-round"><ArrowUpRight color="#fff" /></span>
               </div>
               <div className="la-slot">
                 <div className="la-slot-avatar">ว</div>
                 <div>
                   <div className="la-slot-name">ตรวจสุขภาพทั่วไป</div>
-                  <div className="la-slot-meta">คิว A-012</div>
+                  <div className="la-slot-meta">รายการจอง A-012</div>
                 </div>
               </div>
               <span className="la-time">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#1E1E27" strokeWidth="2.2" /><path d="M12 7v5l3 2" stroke="#1E1E27" strokeWidth="2.2" strokeLinecap="round" /></svg>
-                10:30 – 10:45
+                ช่วงเช้า
               </span>
             </div>
 

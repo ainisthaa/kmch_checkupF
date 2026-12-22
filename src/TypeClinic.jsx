@@ -2,22 +2,25 @@ import React, { useEffect, useState } from "react";
 import { api } from "./api.js";
 import { IconHealthcare } from "./icons.jsx";
 import UserInfo from "./UserInfo.jsx";
+import SkipScreeningModal from "./SkipScreeningModal.jsx";
 import "./typeclinic.css";
 
 // "คลินิกเฉพาะทาง" (spec "คลินิกเฉพาะทาง - Design Spec (Responsive)"). Opened from "เริ่มการจอง!" and the
 // "คลินิกที่เปิดให้บริการ" card on Home. Only the checkup clinic exists today; the list takes more later.
 // Picking it does what "เริ่มการจอง!" did before: show the booking if there is one, else pick a day if a
-// package is chosen, else open the screening.
+// package is chosen, else (without_package) a modal asks: do the screening, or book now without a package
+// (morning only; staff pick the package on the day).
 const CLINICS = [{ code: "checkup", name: "คลินิกตรวจสุขภาพ" }];
 
 export default function TypeClinic({ me, go, openScreening }) {
   const [state, setState] = useState(null);       // {hasBooking, hasPackages}
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(false);    // no package yet: screening or book without one
 
   useEffect(() => {
     Promise.all([api("/my/booking"), api("/my/packages")])
-      .then(([b, p]) => setState({ hasBooking: !!b.booking, hasPackages: p.packages.length > 0 }))
+      .then(([b, p]) => setState({ hasBooking: !!b.booking, hasPackages: !p.without_package && p.packages.length > 0 }))
       .catch((e) => setError(e.message));
   }, []);
 
@@ -25,7 +28,11 @@ export default function TypeClinic({ me, go, openScreening }) {
     if (!state) return;
     if (state.hasBooking) return go("booking");     // one booking at a time: show it instead
     if (state.hasPackages) return go("selectday");
-    setBusy(true); setError("");                    // no package yet: the screening picks one
+    setError(""); setAsking(true);                  // no package yet: let them choose
+  }
+
+  async function screen() {
+    setBusy(true); setError("");
     try { await openScreening(); } catch (e) { setError(e.message); setBusy(false); }
   }
 
@@ -33,7 +40,7 @@ export default function TypeClinic({ me, go, openScreening }) {
     <main className="clinic-page">
       <UserInfo me={me} />
       <h1 className="page-title">คลินิกเฉพาะทาง</h1>
-      {error && <div className="alert error">{error}</div>}
+      {error && !asking && <div className="alert error">{error}</div>}
       <ul className="clinic-list">
         {CLINICS.map((c) => (
           <li key={c.code}>
@@ -44,6 +51,10 @@ export default function TypeClinic({ me, go, openScreening }) {
           </li>
         ))}
       </ul>
+      {asking && (
+        <SkipScreeningModal busy={busy} error={error} onScreen={screen}
+          onSkip={() => go("selectday")} onClose={() => { setAsking(false); setError(""); }} />
+      )}
     </main>
   );
 }

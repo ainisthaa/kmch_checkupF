@@ -159,7 +159,181 @@
   background: #fff;
 }
 
+/* ---------- unit circles (OPD 1 / OPD 2 / คลินิก) ---------- */
+.st-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 18px;
+}
+
+.st-units {
+  display: flex;
+  gap: 10px;
+}
+
+.st-unit-btn {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 1.5px solid var(--st-grey);
+  background: #fff;
+  font-size: 13px !important;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.st-unit-btn:hover {
+  border-color: var(--st-blue);
+}
+
+.st-unit-btn.on {
+  border-color: var(--st-lime);
+  background: var(--st-lime);
+  box-shadow: 0 0 0 5px rgba(218, 251, 89, .4);
+}
+
+.st-unit-btn.soon {
+  border-style: dashed;
+  color: var(--st-placeholder) !important;
+  cursor: not-allowed;
+}
+
+.st-unit-btn.soon:hover {
+  border-color: var(--st-grey);
+}
+
+.st-unit-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2.5px solid var(--st-placeholder);
+  background: #fff;
+}
+
+.st-unit-btn .st-unit-dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid #fff;
+  background: var(--st-placeholder);
+}
+
+.st-unit-btn .st-unit-dot.open {
+  background: var(--st-blue);
+}
+
+.st-unit-status {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--st-muted);
+}
+
+.st-unit-status .open {
+  color: var(--st-blue);
+  font-weight: 600;
+}
+
+/* ---------- section numbers ---------- */
+.st h2:has(.st-num) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.st-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--st-dark);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* ---------- OPD 2 (not open) ---------- */
+.st-closed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 32px;
+}
+
+.st-closed h2 {
+  font-size: 24px;
+}
+
+.st-closed p {
+  max-width: 620px;
+  font-size: 15px;
+}
+
+.st-closed-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--st-light);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--st-muted);
+}
+
+
+.st-locked {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.st-locked-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .55);
+  border: 1.5px dashed var(--st-grey);
+  color: var(--st-muted);
+}
+
+.st-locked-card .st-num {
+  background: var(--st-grey);
+  color: var(--st-dark);
+}
+
+.st-locked-card>div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.st-locked-card b {
+  font-size: 15px;
+  color: var(--st-dark);
+  opacity: .7;
+}
+
 /* ---------- summary ---------- */
+.st-sum-title {
+  font-size: 16px !important;
+  margin-bottom: -10px !important;
+}
+
 .st-summary {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -534,13 +708,86 @@
 
 /* ---------- per-day overrides ---------- */
 .st-ov-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
-  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
   background: var(--st-light);
-  border-radius: 18px;
-  padding: 16px;
+  border-radius: 24px;
+  padding: 14px 16px;
+}
+
+.st-ov-day {
+  flex: 0 0 190px;
+}
+
+.st-ov-cap {
+  flex: 1 1 110px;
+  max-width: 150px;
+}
+
+.st-ov-cap .st-input {
+  padding: 0 14px;
+}
+
+.st-ov-mode {
+  display: flex;
+  height: 46px;
+  box-sizing: border-box;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--st-grey);
+  background: #fff;
+}
+
+.st-ov-mode button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--st-muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.st-ov-mode button:hover {
+  color: var(--st-dark);
+}
+
+.st-ov-mode button.on {
+  background: var(--st-blue);
+  color: #fff;
+}
+
+.st-ov-mode button.closed.on {
+  background: #E5484D;
+}
+
+.st-ov-closed {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #FFF1F1;
+  color: #C62828;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.st-ov-form > .st-btn {
+  margin-left: auto;
+  height: 46px;
 }
 
 .st-check {

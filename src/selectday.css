@@ -64,8 +64,8 @@
 .app .sd-note {
   margin-top: 1px;
   font-size: 10px;
-  font-weight: 600;
-  line-height: 18px;
+  font-weight: 400;
+  line-height: 14px;
   color: var(--sd-note);
 }
 
@@ -75,6 +75,19 @@
 
 .app .sd-note--intro {
   margin-top: 5px;
+}
+
+/* the two notes under "วันที่สามารถเลือกได้": the page's calm blue instead of orange, 2px larger
+   than the other notes; in "ยังไม่ได้เลือกแพ็กเกจ" only "หมายเหตุ:" is bold */
+.app .sd-note--soft {
+  color: var(--sd-text);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.app .sd-note--soft strong {
+  font-weight: 600;
 }
 
 /* "ระบบจะแสดงวันนัด…" 4px lower than the Figma 1px */
