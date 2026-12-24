@@ -1,0 +1,463 @@
+/* newandpackage: package list + detail (spec "newsandpackage: หน้าแพ็กเกจสุขภาพ KMCH").
+   Base design 393px, works from 280 to 1920px with no breakpoints: grid and flex wrap by themselves.
+   Fonts and page background come from .app in patient.css. */
+.np-page {
+  --np-ink: #405574;
+  --np-sub: #457492;
+  --np-cta: #ff751f;
+  --np-blue: #3481ff;
+  --np-select: #ff7800;
+  --np-off: #d9e3e5;
+  --np-orange: #ffe7cb;
+  --np-soft: #dfe8eb;
+  --np-pad: clamp(16px, 5vw, 40px);
+
+  width: 100%;
+  max-width: calc(1160px + 2 * var(--np-pad));
+  margin-inline: auto;
+  flex: 1;
+  min-height: 100vh;
+  padding-inline: calc(var(--np-pad) + env(safe-area-inset-left)) calc(var(--np-pad) + env(safe-area-inset-right));
+  padding-top: calc(24px + env(safe-area-inset-top));
+  color: var(--np-ink);
+  line-height: 1.5;
+}
+
+.np-page--detail {
+  --np-pad: clamp(16px, 6.1vw, 40px);
+  max-width: calc(1040px + 2 * var(--np-pad));
+}
+
+/* ---------- header ---------- */
+.np-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.np-back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 0 0 -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--np-blue);
+  cursor: pointer;
+}
+
+.np-back:hover {
+  background: rgba(52, 129, 255, 0.08);
+}
+
+.app .np-title {
+  margin: 0;
+  min-width: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--np-ink);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- filters ---------- */
+/* One row from ~340px up: padding and text shrink with the screen. Narrower than that they wrap. */
+.np-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(4px, 1.6vw, 8px);
+  margin-bottom: 20px;
+}
+
+.np-filter {
+  flex: 0 1 auto;
+  padding: 6px clamp(8px, 2.6vw, 16px);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--np-off);
+  color: var(--np-ink);
+  font-size: clamp(12px, 3.5vw, 14px);
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.np-filter.is-active {
+  background: #ffffff;
+  border-color: var(--np-blue);
+  color: var(--np-select);
+  font-weight: 600;
+}
+
+/* ---------- cards ---------- */
+.np-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.np-grid > li {
+  display: flex;
+}
+
+/* A coloured top (category, short name, poster) over a white bottom (full name, price, chevron). */
+.np-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(64, 85, 116, 0.06);
+  text-align: start;
+  color: var(--np-ink);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.np-card:hover {
+  box-shadow: 0 4px 16px rgba(64, 85, 116, 0.14);
+}
+
+.np-card:active {
+  transform: scale(0.99);
+}
+
+.np-card__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 116px;
+  padding: 12px 24px 12px 16px;
+}
+
+.np-card__top--orange {
+  background: var(--np-orange);
+}
+
+.np-card__top--blue {
+  background: var(--np-soft);
+}
+
+.np-card__bottom {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px 16px 16px;
+}
+
+.np-card__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.np-card__cat {
+  font-size: 14px;
+  color: var(--np-ink);
+}
+
+.np-card__short {
+  margin-top: 4px;
+  font-size: 24px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.np-card__name {
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.np-card__price {
+  font-size: 16px;
+  color: var(--np-sub);
+}
+
+.np-card__img {
+  flex: none;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 90px;
+  max-height: 92px;
+}
+
+.np-card__chevron {
+  flex: none;
+  color: var(--np-sub);
+}
+
+/* ---------- chosen packages (above the list) ---------- */
+.np-chosen {
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--np-soft);
+}
+
+/* ---------- detail ---------- */
+.np-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 40px;
+  padding-bottom: 24px;
+}
+
+.np-detail__col {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.app .np-name {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.app .np-hospital {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--np-sub);
+}
+
+.np-tag {
+  margin-top: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--np-orange);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.np-pricebox {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--np-soft);
+}
+
+.np-pricebox__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.np-pricebox__label {
+  font-size: 14px;
+}
+
+.np-pricebox__price {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.np-pricebox__note {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--np-sub);
+}
+
+.np-section {
+  align-self: stretch;
+}
+
+.np-section--line {
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--np-soft);
+}
+
+.np-section + .np-section {
+  margin-top: 20px;
+}
+
+.np-poster {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin-top: 12px;
+  border-radius: 8px;
+}
+
+.app .np-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.app .np-subtitle {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--np-ink);
+}
+
+.np-group + .np-group {
+  margin-top: 16px;
+}
+
+.app .np-group__title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--np-sub);
+}
+
+.np-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.np-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.np-list li + li {
+  margin-top: 8px;
+}
+
+.np-list__tick {
+  flex: none;
+  margin-top: 0.5px;
+  color: var(--np-sub);
+}
+
+/* ---------- news ---------- */
+.np-tips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+
+.np-tips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.np-tips li + li {
+  margin-top: 12px;
+}
+
+.np-tips__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--np-cta);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.np-tips--dots li + li {
+  margin-top: 8px;
+}
+
+.np-tips__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 7px 4px 0;
+  border-radius: 50%;
+  background: var(--np-cta);
+}
+
+.app .np-sec-text {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.app .np-sec-text--lead {
+  margin: 0 0 12px;
+}
+
+.app .np-note {
+  align-self: stretch;
+  margin-top: 20px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--np-orange);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.np-hours {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.np-hours th,
+.np-hours td {
+  padding: 6px 0;
+  text-align: start;
+  border-bottom: 1px solid var(--np-soft);
+}
+
+.np-hours th {
+  font-weight: 600;
+  color: var(--np-sub);
+}
+
+.np-detail .alert {
+  align-self: stretch;
+  margin-top: 16px;
+}
+
+.np-book {
+  align-self: stretch;
+  height: 48px;
+  margin-top: 28px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--np-cta);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.np-book:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .np-card {
+    transition: none;
+  }
+}

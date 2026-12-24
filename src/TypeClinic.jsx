@@ -3,6 +3,7 @@ import { api } from "./api.js";
 import { IconHealthcare } from "./icons.jsx";
 import UserInfo from "./UserInfo.jsx";
 import SkipScreeningModal from "./SkipScreeningModal.jsx";
+import { useT } from "./i18n.jsx";
 import "./typeclinic.css";
 
 // "คลินิกเฉพาะทาง" (spec "คลินิกเฉพาะทาง - Design Spec (Responsive)"). Opened from "เริ่มการจอง!" and the
@@ -10,9 +11,10 @@ import "./typeclinic.css";
 // Picking it does what "เริ่มการจอง!" did before: show the booking if there is one, else pick a day if a
 // package is chosen, else (without_package) a modal asks: do the screening, or book now without a package
 // (morning only; staff pick the package on the day).
-const CLINICS = [{ code: "checkup", name: "คลินิกตรวจสุขภาพ" }];
+const CLINICS = [{ code: "checkup", name: (t) => t.clinicName }];
 
 export default function TypeClinic({ me, go, openScreening }) {
+  const t = useT();
   const [state, setState] = useState(null);       // {hasBooking, hasPackages}
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,14 +41,14 @@ export default function TypeClinic({ me, go, openScreening }) {
   return (
     <main className="clinic-page">
       <UserInfo me={me} />
-      <h1 className="page-title">คลินิกเฉพาะทาง</h1>
+      <h1 className="page-title">{t.clinicsTitle}</h1>
       {error && !asking && <div className="alert error">{error}</div>}
       <ul className="clinic-list">
         {CLINICS.map((c) => (
           <li key={c.code}>
             <button type="button" className="clinic-card" onClick={pick} disabled={!state || busy}>
               <IconHealthcare className="clinic-card__icon" />
-              <span className="clinic-card__name">{c.name}</span>
+              <span className="clinic-card__name">{c.name(t)}</span>
             </button>
           </li>
         ))}

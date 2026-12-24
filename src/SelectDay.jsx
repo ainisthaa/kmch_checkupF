@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { api, SESSION } from "./api.js";
+import { api } from "./api.js";
+import { useT } from "./i18n.jsx";
 import { IconCalendar, IconHealthcare, IconInfo, IconUser } from "./icons.jsx";
 import UserInfo from "./UserInfo.jsx";
 import "./selectday.css";
@@ -11,21 +12,6 @@ import "./selectday.css";
 // session start times, what is full, and the preparation notes.
 // Step 1: date chips only. Step 2: a date is chosen -> sessions, review, preparation, buttons.
 // Step 3: a session is held -> "ยืนยันการนัด" can be pressed.
-const CLINIC_NAME = "คลินิกตรวจสุขภาพ";
-const DOCUMENTS = "เตรียมบัตรประชาชน และบัตรนักศึกษาหรือบุคลากร";
-const FASTING_NOTE = "บริการนี้ต้องงดอาหาร จึงรับนัดเฉพาะช่วงเช้า";
-
-const chipDate = (iso) =>
-  new Date(iso + "T00:00:00").toLocaleDateString("th-TH", {
-    day: "numeric",
-    month: "short",
-  });
-const longDate = (iso) =>
-  new Date(iso + "T00:00:00").toLocaleDateString("th-TH", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 const secondsLeft = (expires, now) =>
   Math.max(0, Math.round((new Date(expires) - new Date(now)) / 1000));
 
@@ -44,6 +30,8 @@ const dayOpen = (d, fasting) => {
 };
 
 export default function SelectDay({ me, onBooked }) {
+  const t = useT();
+  const chipDate = (iso) => t.fmt(iso, { day: "numeric", month: "short" });
   const [data, setData] = useState(null);
   const [notes, setNotes] = useState([]);
   const [date, setDate] = useState(null); // chosen date (step 2)
@@ -145,7 +133,7 @@ export default function SelectDay({ me, onBooked }) {
         {error ? (
           <div className="alert error sd-gap">{error}</div>
         ) : (
-          <p className="sd-note sd-gap">กำลังโหลด…</p>
+          <p className="sd-note sd-gap">{t.loading}</p>
         )}
       </main>
     );
@@ -161,23 +149,23 @@ export default function SelectDay({ me, onBooked }) {
   const slotNotes = slots
     ? ["AM", "PM"]
         .filter((s) => !slots[s].ok)
-        .map((s) => (slots[s].fasting ? FASTING_NOTE : `${SESSION[s]}: เต็ม`))
+        .map((s) => (slots[s].fasting ? t.sdFastingNote : t.sdSessionFull(t.session[s])))
     : [];
 
   return (
     <main className="selectday">
       <UserInfo me={me} />
 
-      <h1 className="sd-title sd-title--first">วันที่สามารถเลือกได้</h1>
+      <h1 className="sd-title sd-title--first">{t.sdDaysTitle}</h1>
       <p className="sd-note sd-note--intro sd-note--soft">
-        ระบบจะแสดงวันนัดหมายตั้งแต่ 2 วันถัดจากวันนี้เป็นต้นไป
+        {t.sdDaysIntro}
       </p>
       {data.without_package && (
         <p className="sd-note sd-note--intro sd-note--soft">
-          <strong>หมายเหตุ:</strong> กรณียังไม่เลือกแพ็กเกจ เจ้าหน้าที่จะแนะนำในวันตรวจ โดยรับนัดเฉพาะช่วงเช้า เนื่องจากต้องงดน้ำและอาหารก่อนเจาะเลือด
+          <strong>{t.sdNoteLabel}</strong>{t.sdNoPackageNote}
         </p>
       )}
-      <div className="sd-chips sd-chips--date" role="group" aria-label="วันที่">
+      <div className="sd-chips sd-chips--date" role="group" aria-label={t.sdDateGroup}>
         {data.days.map((d) => {
           const open = dayOpen(d, data.needs_fasting);
           return (
@@ -187,7 +175,7 @@ export default function SelectDay({ me, onBooked }) {
               aria-pressed={d.date === date}
               className={"sd-chip" + (d.date === date ? " is-selected" : "")}
               disabled={!open || busy}
-              title={open ? undefined : "เต็ม"}
+              title={open ? undefined : t.sdFull}
               onClick={() => chooseDate(d)}
             >
               {chipDate(d.date)}
@@ -197,19 +185,19 @@ export default function SelectDay({ me, onBooked }) {
       </div>
       {allFull && (
         <p className="sd-note sd-note--below">
-          ทุกวันเต็มแล้ว กรุณากลับมาจองใหม่ภายหลัง
+          {t.sdAllFull}
         </p>
       )}
 
       {day && (
         <>
           <h2 className="sd-title sd-title--slots">
-            ช่วงเวลาที่สามารถรับบริการ
+            {t.sdSlotsTitle}
           </h2>
           <div
             className="sd-chips sd-chips--time"
             role="group"
-            aria-label="ช่วงเวลา"
+            aria-label={t.sdSlotGroup}
           >
             {["AM", "PM"].map((s) => (
               <button
@@ -220,10 +208,10 @@ export default function SelectDay({ me, onBooked }) {
                   "sd-chip" + (held?.session === s ? " is-selected" : "")
                 }
                 disabled={!slots[s].ok || busy}
-                title={slots[s].fasting ? FASTING_NOTE : undefined}
+                title={slots[s].fasting ? t.sdFastingNote : undefined}
                 onClick={() => held?.session !== s && pick(day.date, s)}
               >
-                {SESSION[s]}
+                {t.session[s]}
               </button>
             ))}
           </div>
@@ -233,17 +221,17 @@ export default function SelectDay({ me, onBooked }) {
             </p>
           ))}
 
-          <h2 className="sd-title sd-title--review">ตรวจสอบการนัดหมาย</h2>
+          <h2 className="sd-title sd-title--review">{t.sdReview}</h2>
           <ul className="sd-review">
             <li className="sd-review__row">
               <IconHealthcare className="sd-review__icon" />
-              <span>{CLINIC_NAME}</span>
+              <span>{t.clinicName}</span>
             </li>
             <li className="sd-review__row">
               <IconCalendar className="sd-review__icon" />
               <span>
-                วันที่ {longDate(day.date)}
-                {held && ` (${SESSION[held.session]})`}
+                {t.datePrefix}{t.longDate(day.date)}
+                {held && ` (${t.session[held.session]})`}
               </span>
             </li>
             <li className="sd-review__row">
@@ -254,8 +242,8 @@ export default function SelectDay({ me, onBooked }) {
           {held && (
             <p className="sd-note sd-note--timer">
               {held.left
-                ? `ระบบกันการจองช่วงนี้ไว้ให้อีก ${mm}:${ss} นาที`
-                : "หมดเวลากันการจองแล้ว ยังยืนยันได้ถ้าช่วงนี้ยังมีที่ว่าง"}
+                ? t.sdHeld(`${mm}:${ss}`)
+                : t.sdHoldExpired}
             </p>
           )}
 
@@ -263,12 +251,12 @@ export default function SelectDay({ me, onBooked }) {
             <IconInfo className="sd-prep__icon" />
             <div className="sd-prep__text">
               <h2 id="sd-prep-title" className="sd-prep__title">
-                ก่อนมารับบริการ
+                {t.beforeVisit}
               </h2>
               {notes.map((n) => (
                 <p key={n}>{n}</p>
               ))}
-              <p>{DOCUMENTS}</p>
+              <p>{t.documents}</p>
             </div>
           </section>
 
@@ -281,7 +269,7 @@ export default function SelectDay({ me, onBooked }) {
               disabled={busy}
               onClick={back}
             >
-              ย้อนกลับ
+              {t.back}
             </button>
             <button
               type="button"
@@ -289,7 +277,7 @@ export default function SelectDay({ me, onBooked }) {
               disabled={!held || busy}
               onClick={confirm}
             >
-              {confirming ? "กำลังจอง…" : "ยืนยันการนัด"}
+              {confirming ? t.sdBooking : t.sdConfirm}
             </button>
           </div>
         </>

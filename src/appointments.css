@@ -58,12 +58,13 @@
   color: var(--appt-title);
 }
 
+/* achiecd 
 .appt-divider {
   width: min(350px, 100%);
   margin: 10px 0 0 1px;
   border: 0;
   border-top: 2px solid var(--appt-divider);
-}
+}*/ 
 
 /* ---------- 3.3 month groups ---------- */
 .appt-month {

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Chevron, IconBrain, IconCalendar, IconHeartPulse, IconMedicalFile } from "./icons.jsx";
+import { useT } from "./i18n.jsx";
 import "./profile.css";
 
 // Profile page (spec "หน้าโปรไฟล์ (Profile)", 393 x 852). UI only: every part shows only when /me sends
@@ -35,7 +36,7 @@ export default function Profile({ me: realMe, go, openScreening }) {
     <main className="profile">
       <ProfileHeader me={me} />
       {error && <div className="alert error">{error}</div>}
-      <ScreeningCard screening={me.screening} onContinue={continueScreening} onPlan={() => go("packages")} />
+      <ScreeningCard screening={me.screening} onContinue={continueScreening} onPlan={() => go("newandpackage")} />
       <MyInfo info={me.info} />
     </main>
   );
@@ -43,6 +44,7 @@ export default function Profile({ me: realMe, go, openScreening }) {
 
 // 01 · avatar, name, patient type
 function ProfileHeader({ me }) {
+  const t = useT();
   // First letter of the name without the title, skipping Thai leading vowels (แพท → พ).
   const initial = (me.display_name || "").replace(/^(นาย|นางสาว|นาง|ด\.ช\.|ด\.ญ\.)\s*/, "").trim()
     .replace(/^[เแโใไ]+/, "").charAt(0) || "?";
@@ -53,7 +55,7 @@ function ProfileHeader({ me }) {
         : <div className="profile-header__avatar" aria-hidden="true">{initial}</div>}
       <div className="profile-header__text">
         {me.display_name && <span className="profile-header__name">{me.display_name}</span>}
-        {me.patient_type && <span className="profile-header__type">ประเภทของผู้รับบริการ: {me.patient_type}</span>}
+        {me.patient_type && <span className="profile-header__type">{t.patientType}: {me.patient_type}</span>}
       </div>
     </header>
   );
@@ -61,6 +63,7 @@ function ProfileHeader({ me }) {
 
 // 02 · screening card. Hidden when there is no screening data.
 function ScreeningCard({ screening, onContinue, onPlan }) {
+  const t = useT();
   if (!screening) return null;
   const { last_date, next_round, progress, pending_form } = screening;
   const hasProgress = progress && progress.total > 0;
@@ -71,19 +74,19 @@ function ScreeningCard({ screening, onContinue, onPlan }) {
     <section className="screening-card" aria-labelledby="screening-title">
       <div className="screening-card__head">
         <span className="screening-card__icon"><IconHeartPulse size={32} /></span>
-        <h2 id="screening-title" className="screening-card__title">การคัดกรองสุขภาพ</h2>
+        <h2 id="screening-title" className="screening-card__title">{t.scrTitle}</h2>
       </div>
 
       {last_date && (
         <div className="screening-card__last">
-          <span className="screening-card__label">ทำล่าสุด</span>
-          <span className="screening-card__date">{shortDate(last_date)}</span>
+          <span className="screening-card__label">{t.scrLast}</span>
+          <span className="screening-card__date">{t.fmt(last_date, { day: "numeric", month: "short", year: "numeric" })}</span>
         </div>
       )}
       {next_round && (
         <p className="screening-card__next">
           <IconCalendar size={20} strokeWidth={1.6} className="screening-card__next-icon" />
-          รอบถัดไป {monthYear(next_round)}
+          {t.scrNext} {t.fmt(next_round.slice(0, 7) + "-01", { month: "short", year: "numeric" })}
         </p>
       )}
 
@@ -92,11 +95,11 @@ function ScreeningCard({ screening, onContinue, onPlan }) {
       {hasProgress && (
         <div className="screening-progress">
           <div className="screening-progress__row">
-            <span>{complete ? "ทำแบบคัดกรองครบแล้ว" : "แบบคัดกรองยังไม่ครบ"}</span>
-            <span>{progress.done} จาก {progress.total} ส่วน</span>
+            <span>{complete ? t.scrComplete : t.scrIncomplete}</span>
+            <span>{t.scrParts(progress.done, progress.total)}</span>
           </div>
           <div className="screening-progress__track" role="progressbar" aria-valuemin={0} aria-valuemax={progress.total}
-            aria-valuenow={progress.done} aria-label="ความคืบหน้าแบบคัดกรอง">
+            aria-valuenow={progress.done} aria-label={t.scrProgress}>
             <div className="screening-progress__bar" style={{ width: pct + "%" }} />
           </div>
         </div>
@@ -108,17 +111,17 @@ function ScreeningCard({ screening, onContinue, onPlan }) {
           <span className="pending-form__text">
             <span className="pending-form__title">{pending_form.title}</span>
             {pending_form.estimated_minutes != null && (
-              <span className="pending-form__sub">ประมาณ {pending_form.estimated_minutes} นาที</span>
+              <span className="pending-form__sub">{t.scrMinutes(pending_form.estimated_minutes)}</span>
             )}
           </span>
           <button type="button" className="pending-form__btn" onClick={onContinue}>
-            {pending_form.status === "in_progress" ? "ทำต่อ" : "ทำเลย"}
+            {pending_form.status === "in_progress" ? t.scrContinue : t.scrStart}
           </button>
         </div>
       )}
 
       <button type="button" className="plan-btn" onClick={onPlan}>
-        ดูแผนดูแลของฉัน
+        {t.scrPlan}
         <Chevron />
       </button>
     </section>
@@ -127,12 +130,13 @@ function ScreeningCard({ screening, onContinue, onPlan }) {
 
 // 04 · my info (no card background). Hidden when there is no info at all; each row only when it has a value.
 function MyInfo({ info }) {
+  const t = useT();
   if (!info) return null;
   const join = (...xs) => xs.filter((x) => x != null && x !== "").join(" · ");
   const rows = [
-    ["พื้นที่", join(info.area, info.postal_code)],
-    ["สิทธิรักษา", info.coverage],
-    ["น้ำหนัก · ส่วนสูง", join(info.weight_kg != null && `${info.weight_kg} กก.`, info.height_cm != null && `${info.height_cm} ซม.`)],
+    [t.infoArea, join(info.area, info.postal_code)],
+    [t.infoCoverage, info.coverage],
+    [t.infoBody, join(info.weight_kg != null && `${info.weight_kg} ${t.kg}`, info.height_cm != null && `${info.height_cm} ${t.cm}`)],
   ].filter(([, v]) => v);
   if (!rows.length) return null;
 
@@ -140,7 +144,7 @@ function MyInfo({ info }) {
     <section className="my-info" aria-labelledby="my-info-title">
       <div className="my-info__head">
         <IconMedicalFile size={32} className="my-info__icon" />
-        <h2 id="my-info-title" className="my-info__title">ข้อมูลของฉัน</h2>
+        <h2 id="my-info-title" className="my-info__title">{t.infoTitle}</h2>
       </div>
       <dl className="my-info__list">
         {rows.map(([k, v]) => (
@@ -155,7 +159,3 @@ function MyInfo({ info }) {
 }
 
 const withoutNulls = (o) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v != null));
-
-// Buddhist-era short dates: "3 ธ.ค. 2569", "ธ.ค. 2570".
-const shortDate = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
-const monthYear = (ym) => new Date(ym.slice(0, 7) + "-01T00:00:00").toLocaleDateString("th-TH", { month: "short", year: "numeric" });

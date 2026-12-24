@@ -3,6 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import {
   AddToListIcon,
   BrainIcon,
+  ArrowLeft01Icon,
   ArrowRight01Icon,
   Calendar03Icon,
   CalendarXIcon,
@@ -20,6 +21,7 @@ import {
   PropertyEditIcon,
   Stethoscope02Icon,
   TaskDaily01Icon,
+  Tick02Icon,
   UserCircleIcon,
   UserAiIcon,
   UserIcon,
@@ -55,6 +57,8 @@ export const IconUser = make(UserIcon);
 export const IconInfo = make(InformationCircleIcon);
 export const IconUserAi = make(UserAiIcon);
 export const IconArrowRight = make(ArrowRight01Icon);
+export const IconArrowLeft = make(ArrowLeft01Icon);
+export const IconTick = make(Tick02Icon);
 export const IconHeartPulse = make(HeartPulseIcon);
 export const IconBrain = make(BrainIcon);
 export const IconView = make(ViewIcon);
