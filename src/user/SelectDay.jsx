@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { api } from "./api.js";
+import { api } from "../api.js";
 import { useT } from "./i18n.jsx";
 import { IconCalendar, IconHealthcare, IconInfo, IconUser } from "./icons.jsx";
 import UserInfo from "./UserInfo.jsx";

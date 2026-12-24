@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "./api.js";
+import { api } from "../api.js";
 import LoginAdmin from "./LoginAdmin.jsx";
 import AdminHome from "./AdminHome.jsx";
 import AdminBookings from "./AdminBookings.jsx";
@@ -7,7 +7,7 @@ import AdminSeats from "./AdminSeats.jsx";
 import AdminSettings from "./AdminSettings.jsx";
 import AdminMedhis from "./AdminMedhis.jsx";
 import AdminHolidays from "./AdminHolidays.jsx";
-import kmchLogo from "./img/kmch-logo.png";
+import kmchLogo from "../img/kmch-logo.png";
 import Ic from "./staffIcons.jsx";
 
 // Staff page. Spec: specs/checkup_system.md ("หน้าแอดมิน")

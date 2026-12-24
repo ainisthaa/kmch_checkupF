@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "./api.js";
+import { api } from "../api.js";
 
 // STAND-IN for the friend's screening web. The real one is built by another team and writes the chosen
 // packages straight into the shared database; this page does the same through /api/screening/mock.

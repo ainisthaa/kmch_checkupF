@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { api, SESSION } from "./api.js";
+import { api, SESSION } from "../api.js";
 import "./adminmedhis.css";
 import Ic from "./staffIcons.jsx";
 

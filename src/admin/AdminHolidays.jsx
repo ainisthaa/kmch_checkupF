@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { api } from "./api.js";
+import { api } from "../api.js";
 import Ic from "./staffIcons.jsx";
 import { DateField } from "./Pickers.jsx";
 import "./adminsettings.css";

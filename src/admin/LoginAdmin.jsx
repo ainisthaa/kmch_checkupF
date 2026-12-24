@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { api } from "./api.js";
+import { api } from "../api.js";
 import "./loginadmin.css";
 
 // Staff login page. Logic is the same as the old Login in Admin.jsx (POST /admin/login → onDone);

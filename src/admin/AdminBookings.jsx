@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { api, imageUrl, SESSION, STATUS } from "./api.js";
+import { api, imageUrl, SESSION, STATUS } from "../api.js";
 import Ic from "./staffIcons.jsx";
 import "./adminbookings.css";
 

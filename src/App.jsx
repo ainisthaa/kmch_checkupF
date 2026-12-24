@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import Patient from "./Patient.jsx";
-import Screening from "./Screening.jsx";
-import Admin from "./Admin.jsx";
+import Patient from "./user/Patient.jsx";
+import Screening from "./user/Screening.jsx";
+import Admin from "./admin/Admin.jsx";
 
 // Tiny hash router: #/ (mini app), #/screening?token=..., #/admin
 function useHash() {

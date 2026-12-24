@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "./api.js";
+import { api } from "../api.js";
 import { IconHealthcare } from "./icons.jsx";
 import UserInfo from "./UserInfo.jsx";
 import SkipScreeningModal from "./SkipScreeningModal.jsx";

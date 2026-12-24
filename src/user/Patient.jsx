@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { api, resetUid } from "./api.js";
+import { api, resetUid } from "../api.js";
 import { LangProvider, LangSwitch, useT } from "./i18n.jsx";
 import {
   Chevron, IconAddToList, IconCalendar, IconCalendarX, IconCheck, IconHealthcare, IconHome, IconPropertyEdit, IconStethoscope, IconTaskDaily, IconUserCircle,
 } from "./icons.jsx";
-import heroImg from "./img/สอบถามและให้คำแนะนำยา-4.png";
-import packageImg from "./img/29.png";
+import heroImg from "../img/สอบถามและให้คำแนะนำยา-4.png";
+import packageImg from "../img/29.png";
 import "./patient.css";
 import TypeClinic from "./TypeClinic.jsx";
 import SelectDay from "./SelectDay.jsx";

@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { api } from "./api.js";
+import { api } from "../api.js";
 import { useT } from "./i18n.jsx";
 import { IconArrowLeft, IconArrowRight, IconTick } from "./icons.jsx";
 import SkipScreeningModal from "./SkipScreeningModal.jsx";
-import cu40Img from "./img/kmch_cu40.jpg";
-import cu30Img from "./img/kmch_cu30.jpg";
-import cuLess30Img from "./img/kmch_culess30.jpg";
-import certImg from "./img/kmch_medcer.jpeg";
-import mpoxImg from "./img/newsmpox.jpeg";
-import insulinImg from "./img/kmch_insulin.jpeg";
-import gastritisImg from "./img/kmch_gastritis.jpeg";
-import fluImg from "./img/kmch_fluab.jpeg";
+import cu40Img from "../img/kmch_cu40.jpg";
+import cu30Img from "../img/kmch_cu30.jpg";
+import cuLess30Img from "../img/kmch_culess30.jpg";
+import certImg from "../img/kmch_medcer.jpeg";
+import mpoxImg from "../img/newsmpox.jpeg";
+import insulinImg from "../img/kmch_insulin.jpeg";
+import gastritisImg from "../img/kmch_gastritis.jpeg";
+import fluImg from "../img/kmch_fluab.jpeg";
 import "./newandpackage.css";
 
 // newandpackage (design spec "newsandpackage: หน้าแพ็กเกจสุขภาพ KMCH"): news and packages with 4 filters,
